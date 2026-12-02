@@ -525,7 +525,7 @@ export const COURSE_GROUPS: CourseGroup[] = [
     title: "Bridging IT and Business",
     accent: "coral",
     description:
-      "Collaborating on GitHub is usually taught through git commands, which leaves non-technical teammates out. This guide walks the team through the branch, pull request and merge loop step by step, with teammates asking Claude in plain English to do the git work, so business and IT teammates can work in the same repository.",
+      "Working on GitHub with my team, I realised that git commands were very hard for the non-technical teammates to visualise and understand. So I built them an explainer. It walks through the branch, pull request and merge loop step by step, with teammates asking Claude in plain English to do the git work, so business and IT teammates can work in the same repository.",
     courses: [
       {
         id: "github-collaboration-guide",
