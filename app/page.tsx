@@ -3,6 +3,9 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { CursorNote } from "@/components/CursorNote";
+import Link from "next/link";
+import { ProjectGallery, WorkFooter } from "@/components/ProjectGallery";
+import styles from "@/components/Portfolio.module.css";
 
 const PHOTOS = [
   { src: "/images/travel.jpg",        alt: "Travel"      },
@@ -32,29 +35,58 @@ const CREDENTIALS = [
 export default function Home() {
   const [current, setCurrent] = useState(0);
 
+  const [paused, setPaused] = useState(false);
+
   useEffect(() => {
+    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setInterval(() => {
       setCurrent((prev) => (prev + 1) % PHOTOS.length);
     }, 3000);
     return () => clearInterval(timer);
-  }, []);
+  }, [paused]);
 
   return (
-    <main className="hp">
+    <main className={styles.page} id="main-content">
+      <header className={styles.hero}>
+        <div>
+          <p className={styles.eyebrow}>KEZIAH VICKRAMAN · SINGAPORE</p>
+          <h1>Quantitative rigour.<br /><em>Human meaning.</em></h1>
+          <p className={styles.heroDescription}>I build AI tools and use data to explore the decisions that shape our work, our lives, and our games.</p>
+          <div className={styles.actions}>
+            <a className={styles.primaryLink} href="#selected-work">Explore my work</a>
+            <a className={styles.textLink} href="#about">Meet the person</a>
+          </div>
+        </div>
+        <div className={styles.heroNote}>
+          <span className={styles.noteMark} aria-hidden="true">“</span>
+          <p>I build things that think,<br />and I think about things<br />that matter.</p>
+          <span className={styles.eyebrow}>THE QUANTITATIVE POET</span>
+        </div>
+      </header>
+      <section id="selected-work" className={styles.selected} aria-labelledby="selected-title">
+        <div className={styles.sectionHeading}>
+          <div><p className={styles.eyebrow}>A FEW THINGS I’VE MADE</p><h2 id="selected-title">Selected <em>work.</em></h2></div>
+          <Link className={styles.textLink} href="/projects">All work & notebooks</Link>
+        </div>
+        <ProjectGallery />
+      </section>
+      <div className="hp" id="about">
       <style>{`
         /* Centred two-column page: text on the left, a framed photo and
            the timeline beside it, so most of it is visible at once. */
         .hp {
           max-width: 1180px;
           margin: 0 auto;
-          padding: 104px 40px 64px;
+          padding: 72px 0 48px;
+          border-top: 1px solid var(--border);
+          scroll-margin-top: 110px;
           display: grid;
-          grid-template-columns: minmax(0, 1fr) 360px;
+          grid-template-columns: minmax(0, 1fr) 320px;
           grid-template-areas:
             "intro aside"
             "about aside";
           grid-template-rows: auto 1fr;
-          gap: 0 64px;
+          gap: 0 48px;
         }
         .hp-intro { grid-area: intro; }
         .hp-about { grid-area: about; margin-top: 36px; }
@@ -109,7 +141,7 @@ export default function Home() {
         }
         .hp-prose p {
           max-width: 64ch;
-          font-family: var(--font-playfair), Georgia, serif;
+          font-family: Arial, Helvetica, sans-serif;
           font-size: 1rem;
           line-height: 1.7;
           color: var(--text);
@@ -183,7 +215,7 @@ export default function Home() {
         /* Phone and narrow tablet: one column — intro, photo, about, timeline */
         @media (max-width: 959px) {
           .hp {
-            padding: 92px 16px 48px;
+            padding: 48px 0;
             grid-template-columns: minmax(0, 1fr);
             grid-template-areas: "intro" "aside" "about";
             grid-template-rows: auto;
@@ -211,10 +243,10 @@ export default function Home() {
         <p className="hp-eyebrow">
           Singapore · Data Science · AI/ML · Intelligence Systems
         </p>
-        <h1 className="hp-name">
+        <h2 className="hp-name">
           <span className="hp-name-first">KEZIAH</span>
           <span className="hp-name-last">Vickraman</span>
-        </h1>
+        </h2>
         <ul className="hp-roles">
           {DESCRIPTORS.map((item) => (
             <li key={item}>
@@ -241,18 +273,19 @@ export default function Home() {
                   fill
                   sizes="(min-width: 960px) 360px, (min-width: 640px) 50vw, 100vw"
                   className="object-cover object-center"
-                  priority={i === 0}
+                  loading="lazy"
                 />
               </div>
             ))}
           </div>
           <div className="hp-dots">
+            <button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? "Play photo slideshow" : "Pause photo slideshow"} style={{ color: "var(--subtle)", background: "none", border: 0, padding: "0 8px", cursor: "pointer" }}>{paused ? "Play" : "Pause"}</button>
             {PHOTOS.map((photo, i) => (
               <button
                 key={photo.src}
                 type="button"
                 className="hp-dot"
-                onClick={() => setCurrent(i)}
+                onClick={() => { setCurrent(i); setPaused(true); }}
                 aria-label={`Go to photo ${i + 1}`}
                 aria-current={i === current}
               />
@@ -285,13 +318,13 @@ export default function Home() {
             I sit at the intersection of quantitative rigour and human meaning — what I call being a quantitative poet.
           </p>
           <p>
-            From Sep 2025 to Jul 2026, I was a Business Analyst at Unison Group, where I bridged Finance and IT on regulatory and systems projects, including Basel III reforms implementation. Beyond my core scope, I independently built and deployed internal AI agents — spanning document parsing, workflow automation, RAG-based chatbots, and email automation — bringing AI adoption into the organisation from the ground up.
+            At Unison Group, I bridged Finance and IT on regulatory and systems projects, and independently built internal AI agents for document parsing, automation, and retrieval-based chatbots.
           </p>
           <p>
-            I also teach at SMU Academy and the SMU Masters programmes as a Teaching Assistant — covering Python, R, machine learning, causal inference, and CX/UX — because I believe the best analysts need to be able to translate and explain technicalities to anyone.
+            As a Teaching Assistant at SMU Academy and the SMU Masters programmes, I help people make sense of Python, R, machine learning, causal inference, and CX/UX.
           </p>
           <p>
-            Sport is not a hobby — it&rsquo;s a lens. As an ex-competitive player, I&rsquo;m drawn to the decision architectures of fast-reaction sports: how performance data can surface insights that intuition alone misses. I&rsquo;m actively exploring where AI and sports analytics intersect, bringing the same rigour I apply to financial and product problems into that space.
+            As a handball goalkeeper, I&rsquo;m drawn to decisions made under pressure. My sports research explores what data can reveal about the things we often leave to instinct.
           </p>
           <p className="hp-closing">
             I build things that think, and I think about things that matter.
@@ -299,6 +332,8 @@ export default function Home() {
         </div>
         <CursorNote />
       </section>
+      </div>
+      <WorkFooter />
     </main>
   );
 }

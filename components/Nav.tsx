@@ -3,10 +3,10 @@ import { GithubMenu } from "@/components/GithubMenu";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 const NAV_LINKS = [
+  { label: "Work", href: "/projects" },
   { label: "AI", href: "/ai" },
   { label: "R", href: "/r" },
   { label: "Python", href: "/python" },
-  { label: "Projects", href: "/projects" },
   { label: "Graveyard", href: "/grave" },
   { label: "Contact", href: "/contact" },
 ] as const;
@@ -14,6 +14,8 @@ const NAV_LINKS = [
 export function Nav() {
   return (
     <nav
+      aria-label="Main navigation"
+      className="portfolio-nav"
       style={{
         position: "fixed",
         top: 0,
@@ -74,12 +76,19 @@ export function Nav() {
       <style>{`
         .nav-link {
           font-family: var(--font-jetbrains), ui-monospace, monospace;
-          font-size: 10px;
-          letter-spacing: 3px;
+          font-size: 12px;
+          letter-spacing: 1px;
           text-transform: uppercase;
           text-decoration: none;
-          color: var(--muted);
+          color: var(--subtle);
           transition: color 0.2s ease;
+        }
+        .nav-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+        @media (max-width: 760px) {
+          .portfolio-nav { position: sticky !important; flex-wrap: wrap; gap: 10px; padding: 12px 20px !important; }
+          .portfolio-nav > ul { width: 100%; gap: 8px 16px !important; flex-wrap: wrap; }
+          .portfolio-nav .nav-link { font-size: 11px; letter-spacing: .4px; min-height: 30px; display: inline-flex; align-items: center; }
+          .portfolio-nav .gh-list { position: fixed; top: 130px; right: auto; left: 20px; min-width: min(260px, calc(100vw - 40px)); }
         }
         .nav-link:hover {
           color: var(--accent);
