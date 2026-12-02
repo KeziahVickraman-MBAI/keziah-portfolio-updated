@@ -61,6 +61,7 @@ export interface CourseToolchain {
   label: string;
   hint?: string; // line under the heading
   loopLabel?: string; // line under the stages, about the last stage leading back to the first
+  variant?: "muse"; // visual stage-by-stage loop with mock-ups instead of the plain stepper
   stages: ToolchainStage[];
 }
 
@@ -243,42 +244,43 @@ export const COURSE_GROUPS: CourseGroup[] = [
           label: "How it works · From agent to live dashboard",
           hint: "A daily loop. Select a stage, or step through it.",
           loopLabel: "↺ Tomorrow morning, Muse starts the loop again",
+          variant: "muse",
           stages: [
             {
               stage: "Collect",
               tool: "Muse",
               description:
-                "Every morning, the agent scans The Straits Times for transport news, picks the top 10 stories, summarises each one, and checks every story for SimplyGo mentions.",
+                "Scans The Straits Times for transport news, picks the top 10 stories, and checks each for SimplyGo.",
             },
             {
               stage: "Report",
               tool: "Gmail",
               description:
-                "It emails a structured report in the same format every day: a SimplyGo highlight first, then the top 10 stories, each with a date, link and summary.",
+                "Emails a fixed-format report: SimplyGo highlight first, then the top 10 stories.",
             },
             {
               stage: "Save",
               tool: "GitHub",
               description:
-                "The report is saved as a dated text file in the repository’s reports folder.",
+                "The report is saved as a dated text file in the repository.",
             },
             {
               stage: "Transform",
               tool: "GitHub Actions",
               description:
-                "The new file triggers a workflow. A Python parser reads every report, tags competitor apps (Grab, Gojek, TADA, Charge+ and others), and combines everything into one data file.",
+                "The new file triggers a Python parser that tags competitor apps and combines every report into one data file.",
             },
             {
               stage: "Publish",
               tool: "GitHub Pages",
               description:
-                "The dashboard republishes with the new data about a minute after the report lands.",
+                "The dashboard republishes about a minute after the report lands.",
             },
             {
               stage: "Monitor",
               tool: "Dashboard",
               description:
-                "I check it daily: the latest stories with SimplyGo pinned first, competitor tags, search across past reports, and a link for each day.",
+                "I check it daily: SimplyGo pinned first, competitor tags, search across past reports.",
             },
           ],
         },

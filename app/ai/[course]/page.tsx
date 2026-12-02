@@ -10,6 +10,7 @@ import {
   type CourseSection,
 } from "../courses";
 import { Toolchain } from "./Toolchain";
+import { MuseLoop } from "./MuseLoop";
 import { ProjectShowcase } from "./ProjectShowcase";
 
 // Only courses with portfolio content get a page; anything else is a 404.
@@ -798,10 +799,17 @@ export default async function CoursePage(props: PageProps<"/ai/[course]">) {
                 {course.toolchain.hint ??
                   "An iterative loop. Select a stage, or step through it."}
               </p>
-              <Toolchain
-                stages={course.toolchain.stages}
-                loopLabel={course.toolchain.loopLabel}
-              />
+              {course.toolchain.variant === "muse" ? (
+                <MuseLoop
+                  stages={course.toolchain.stages}
+                  loopLabel={course.toolchain.loopLabel}
+                />
+              ) : (
+                <Toolchain
+                  stages={course.toolchain.stages}
+                  loopLabel={course.toolchain.loopLabel}
+                />
+              )}
               {course.project && (
                 <ProjectCallout project={course.project} headingLevel="h3" />
               )}
