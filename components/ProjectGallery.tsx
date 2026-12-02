@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import styles from "./Portfolio.module.css";
 
@@ -27,28 +28,24 @@ const PROJECTS = [
     code: "https://github.com/KeziahVickraman-MBAI/extract-earnings-assessor-1",
   },
   {
-    id: "news",
-    category: "AI AGENTS / NEWS MONITORING",
-    status: "Live dashboard",
-    title: "SimplyGo Transport News Watch",
-    description: "A daily transport-news briefing for Singapore. The agent selects and summarises stories, highlights SimplyGo mentions, and feeds a searchable dashboard with competitor tags and source links.",
-    tags: ["Muse", "GitHub Actions", "Daily monitoring"],
-    previewTitle: "TRANSPORT NEWS WATCH",
-    previewLabel: "SINGAPORE TRANSPORT · DAILY BRIEFING",
-    headline: "Follow the stories.",
-    emphasis: "Find what matters.",
-    stages: [
-      { icon: "⌕", title: "Collect", detail: "Transport news & mentions" },
-      { icon: "≡", title: "Summarise", detail: "Top stories with sources" },
-      { icon: "◎", title: "Monitor", detail: "Searchable daily dashboard" },
-    ],
-    foot: "SimplyGo first. Competitor tags. A traceable daily archive.",
-    caption: "Agent workflow illustration · Explore the dashboard below",
-    href: "https://keziahvickraman-mbai.github.io/simplygo-news-dashboard/",
-    action: "Explore news dashboard",
-    detailHref: "/ai/autonomous-ai-agents",
-    detailLabel: "How the pipeline works",
-    code: null,
+    id: "cricket",
+    category: "SPORTS / RESEARCH",
+    status: "Paper · refining",
+    title: "Benching the All-Rounder",
+    description: "Did one rule change reshape cricket? An econometrics study of the IPL Impact Player rule, scoring, and the changing role of all-rounders.",
+    tags: ["R", "Synthetic control", "Causal inference"],
+    previewTitle: "",
+    previewLabel: "",
+    headline: "",
+    emphasis: "",
+    stages: [],
+    foot: "",
+    caption: "",
+    href: "https://keziahvickraman.github.io/ipl-impact-player/ipl_impact_player_paper.html",
+    action: "Read study",
+    detailHref: null,
+    detailLabel: null,
+    code: "https://github.com/KeziahVickraman/ipl-impact-player",
   },
   {
     id: "career",
@@ -81,7 +78,13 @@ export function ProjectGallery() {
     <div className={styles.gallery}>
       {PROJECTS.map((project, index) => (
         <article key={project.id} className={`${styles.project} ${index === 0 ? styles.featured : ""}`}>
-          <div className={`${styles.appVisual} ${project.id === "news" ? styles.newsVisual : ""}`}>
+          {project.id === "cricket" ? (
+            <a className={styles.chartVisual} href={project.href} target="_blank" rel="noopener noreferrer" aria-label="Read the IPL Impact Player study (opens in a new tab)">
+              <Image src="/images/projects/ipl-allrounders.png" alt="Actual IPL all-rounder usage falls after 2023 while the synthetic comparison rises. Chart from the research paper." width={1920} height={1152} sizes="(max-width: 760px) 100vw, 50vw" />
+              <span className={styles.chartCaption}>IPL IMPACT PLAYER RULE · ACTUAL VS COUNTERFACTUAL</span>
+            </a>
+          ) : (
+          <div className={styles.appVisual}>
             <div className={styles.appWindow}>
               <div className={styles.windowBar}><span className={styles.windowDots} aria-hidden="true">● ● ●</span> {project.previewTitle}</div>
               <div className={styles.appCanvas}>
@@ -97,6 +100,7 @@ export function ProjectGallery() {
             </div>
             <p className={styles.visualCaption}>{project.caption}</p>
           </div>
+          )}
           <div className={styles.projectBody}>
             <div className={styles.projectMeta}><span>{project.category}</span><span className={styles.status}>{project.status}</span></div>
             <h3>{project.title}</h3>
@@ -108,6 +112,19 @@ export function ProjectGallery() {
               {project.code && <a className={styles.textLink} href={project.code} target="_blank" rel="noopener noreferrer">View code<span className="sr-only"> (opens in a new tab)</span></a>}
             </div>
           </div>
+          {project.id === "earnings" && (
+            <section className={styles.relatedProject} aria-labelledby="related-project-title">
+              <div>
+                <p className={styles.eyebrow}>SIMILAR PROJECT SPIN-OFFS</p>
+                <h4 id="related-project-title">SimplyGo Transport News Watch</h4>
+                <p>A related monitoring workflow for Singapore transport news: daily summaries, SimplyGo mentions, competitor tags, and a searchable archive.</p>
+              </div>
+              <div className={styles.actions}>
+                <a className={styles.textLink} href="https://keziahvickraman-mbai.github.io/simplygo-news-dashboard/" target="_blank" rel="noopener noreferrer">Explore news dashboard<span className="sr-only"> (opens in a new tab)</span></a>
+                <Link className={styles.textLink} href="/ai/autonomous-ai-agents">How the pipeline works</Link>
+              </div>
+            </section>
+          )}
         </article>
       ))}
     </div>

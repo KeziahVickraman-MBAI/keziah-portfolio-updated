@@ -314,7 +314,7 @@ export default function Home() {
       </div>
       <section id="selected-work" className={styles.selected} aria-labelledby="selected-title">
         <div className={styles.sectionHeading}>
-          <div><p className={styles.eyebrow}>AI AGENTS & PRODUCTS</p><h2 id="selected-title">Selected <em>work.</em></h2></div>
+          <div><p className={styles.eyebrow}>AI AGENTS, RESEARCH & PRODUCTS</p><h2 id="selected-title">Selected <em>work.</em></h2></div>
           <Link className={styles.textLink} href="/projects">All work & notebooks</Link>
         </div>
         <ProjectGallery />

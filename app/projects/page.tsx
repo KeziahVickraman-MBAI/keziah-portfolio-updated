@@ -5,16 +5,16 @@ import styles from "@/components/Portfolio.module.css";
 
 export const metadata: Metadata = {
   title: "Selected Work — Keziah Vickraman",
-  description: "Explore AI agents for SEC earnings research and Singapore transport news, alongside a career-preparation app under maintenance.",
+  description: "Explore SEC earnings agents and related news-monitoring workflows, IPL sports research, and a career-preparation app under maintenance.",
 };
 
 export default function ProjectsPage() {
   return (
     <main className={styles.page} id="main-content">
       <header className={styles.workIntro}>
-        <p className={styles.eyebrow}>AI AGENTS & PRODUCTS</p>
+        <p className={styles.eyebrow}>AI AGENTS, RESEARCH & PRODUCTS</p>
         <h1>Ideas, <em>made tangible.</em></h1>
-        <p>Agents that gather information, check evidence, and turn it into something I can use. Explore the workflows and their dashboards.</p>
+        <p>AI agents that check evidence, research that questions intuition, and tools built around practical problems. Explore the projects and the work behind them.</p>
       </header>
       <ProjectGallery />
       <section className={styles.library} aria-labelledby="library-title">
