@@ -360,14 +360,14 @@ export default async function CoursePage(props: PageProps<"/ai/[course]">) {
           border-radius: 999px;
           padding: 2px 10px;
         }
-        /* lone card: short intro at a readable width, write-up in columns */
+        /* Keep long-form agent write-ups in a single reading column. */
         .aic-agents > li:only-child .aic-agent > .aic-text { max-width: 78ch; }
         .aic-agents > li:only-child .aic-agent .aic-links {
           grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
         }
         .aic-agents > li:only-child .aic-writeup-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+          grid-template-columns: minmax(0, 1fr);
           gap: 0 32px;
         }
         .aic-list--compact {
@@ -706,6 +706,44 @@ export default async function CoursePage(props: PageProps<"/ai/[course]">) {
           .aic-links { gap: 8px; }
           .aic-link { padding: 11px 12px; }
           .aic-project { padding: 16px 14px; }
+        }
+
+        /* Prose uses a reading face; monospace is reserved for small metadata. */
+        .aic-text, .aic-agent .aic-text, .aic-list, .aic-overview,
+        .aic-reflection, .aic-setup, .aic-continues, .tc-desc {
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 1.0625rem;
+          line-height: 1.75;
+          letter-spacing: normal;
+          max-width: 70ch;
+        }
+        .aic-sublabel {
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 1.125rem;
+          font-weight: 600;
+          line-height: 1.4;
+          letter-spacing: normal;
+          text-transform: none;
+          color: var(--text);
+        }
+        .aic-agent-title { font-size: 1.5rem; }
+        .aic-agent-meta { font-size: .875rem; letter-spacing: normal; }
+        .aic-status { font-size: .75rem; letter-spacing: .06em; }
+        .aic-agents > li:only-child .aic-agent { max-width: 900px; margin-inline: auto; padding: 32px; }
+        .aic-agents > li:only-child .aic-agent > .aic-text { max-width: 70ch; }
+        .aic-writeup-grid { width: 100%; max-width: 74ch; }
+        .aic-writeup-grid > div { border-top: 1px solid var(--border); margin-top: 28px; padding-top: 24px; }
+        .aic-writeup-grid .aic-sublabel { margin-top: 0; }
+        .aic-agent-steps { list-style: decimal; padding-left: 26px; margin-top: 20px; font-family: Arial, Helvetica, sans-serif; font-size: 1.0625rem; line-height: 1.7; }
+        .aic-agent-steps li { padding-left: 8px; margin-bottom: 18px; }
+        .aic-agent-steps li::marker { color: var(--aic-accent); font-weight: 600; }
+        .aic-agent-steps strong { display: block; margin-bottom: 4px; }
+        .aic-agent-steps p { max-width: 66ch; }
+        .aic-agent .aic-link { font-family: Arial, Helvetica, sans-serif; font-size: .9375rem; letter-spacing: normal; }
+        @media (max-width: 640px) {
+          .aic-agents > li:only-child .aic-agent { padding: 22px 0; }
+          .aic-text, .aic-agent .aic-text, .aic-list, .aic-agent-steps { font-size: 1rem; line-height: 1.7; }
+          .aic-writeup-grid > div { margin-top: 24px; padding-top: 20px; }
         }
       `}</style>
 
@@ -1046,6 +1084,16 @@ function AgentProjectCard({ agent }: { agent: AgentCard }) {
             <div key={part.heading}>
               <h4 className="aic-sublabel">{part.heading}</h4>
               <p className="aic-text">{part.text}</p>
+              {part.steps && (
+                <ol className="aic-agent-steps">
+                  {part.steps.map((step) => (
+                    <li key={step.title}>
+                      <strong>{step.title}</strong>
+                      <p>{step.text}</p>
+                    </li>
+                  ))}
+                </ol>
+              )}
             </div>
           ))}
         </div>

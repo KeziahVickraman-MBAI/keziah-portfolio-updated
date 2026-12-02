@@ -45,7 +45,7 @@ export interface AgentCard {
   humanRole?: string; // where my judgment stays in the loop
   status?: string; // e.g. "In development"
   builtWith?: string;
-  writeup?: { heading: string; text: string }[];
+  writeup?: { heading: string; text: string; steps?: { title: string; text: string }[] }[];
   tags?: string[];
   links: CourseLink[];
 }
@@ -483,19 +483,24 @@ export const COURSE_GROUPS: CourseGroup[] = [
                 status: "In development",
                 builtWith: "Claude Routines",
                 description:
-                  "I’m building two Claude Routines that work together to turn US company earnings releases into a concise, evidence-backed briefing. A watcher extracts headline figures, guidance and management commentary with source quotations; an assessor checks them against SEC filings and quarterly data. The results go to a report dashboard for my review.",
+                  "I’m building two Claude Routines to turn US company earnings releases into an evidence-backed briefing. One extracts the claims; the other checks them. I review the results in a report dashboard.",
                 writeup: [
                   {
                     heading: "Why I’m building it",
-                    text: "Financial reporting tells its story twice: once in the numbers, and again in the narrative management wraps around them. I want to see whether AI can help me read the two together and test one against the other, without losing track of where each claim comes from. This project is my attempt to build that as a recurring workflow, with my own judgment as the final step.",
+                    text: "Do management’s claims hold up against the numbers? I want AI to help me compare the two while keeping every claim linked to its source. My judgment stays at the centre of the final review.",
                   },
                   {
                     heading: "How the two agents are meant to work",
-                    text: "The watcher monitors US company earnings releases filed with the SEC and extracts the headline figures, any guidance, and the key points of management’s commentary, each tied to the exact words it comes from. The assessor then checks that work. It confirms the quotations against the source documents, compares the figures with the company’s quarterly filings, sets the results against the previous quarter and the same quarter a year earlier, and judges whether management’s claims are supported by the numbers. Both feed a report dashboard that I review. The tool is for analysis and review only; it makes no buy or sell recommendations.",
+                    text: "The planned workflow separates extraction, checking, and human review.",
+                    steps: [
+                      { title: "Watcher — extract the claims", text: "Monitor earnings releases filed with the SEC. Pull out headline figures, guidance, and management commentary, each linked to an exact source quotation." },
+                      { title: "Assessor — check the evidence", text: "Verify quotations and compare figures with quarterly filings, the previous quarter, and the same quarter a year earlier. Check whether the numbers support management’s claims." },
+                      { title: "My review — make the judgment", text: "Review both agents’ findings in the dashboard. The tool supports analysis; it does not make buy or sell recommendations." },
+                    ],
                   },
                   {
                     heading: "What I’m exploring",
-                    text: "What interests me most is the second agent. Can a reviewer that did not do the extraction catch misread figures, unsupported claims or gaps the first agent missed? I’m also learning what it takes to make a recurring AI workflow traceable and reliable: keeping every figure linked to its source, keeping what one agent produced separate from how the other judged it, and making failures visible rather than silent.",
+                    text: "Can an independent reviewer catch misread figures, unsupported claims, or gaps that the first agent missed? I’m exploring how to keep the workflow traceable: link figures to sources, separate extraction from assessment, and make failures visible.",
                   },
                 ],
                 links: [
