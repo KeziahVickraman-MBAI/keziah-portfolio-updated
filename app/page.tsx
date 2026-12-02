@@ -47,29 +47,6 @@ export default function Home() {
 
   return (
     <main className={styles.page} id="main-content">
-      <header className={styles.hero}>
-        <div>
-          <p className={styles.eyebrow}>KEZIAH VICKRAMAN · SINGAPORE</p>
-          <h1>Quantitative rigour.<br /><em>Human meaning.</em></h1>
-          <p className={styles.heroDescription}>I build AI tools and use data to explore the decisions that shape our work, our lives, and our games.</p>
-          <div className={styles.actions}>
-            <a className={styles.primaryLink} href="#selected-work">Explore my work</a>
-            <a className={styles.textLink} href="#about">Meet the person</a>
-          </div>
-        </div>
-        <div className={styles.heroNote}>
-          <span className={styles.noteMark} aria-hidden="true">“</span>
-          <p>I build things that think,<br />and I think about things<br />that matter.</p>
-          <span className={styles.eyebrow}>THE QUANTITATIVE POET</span>
-        </div>
-      </header>
-      <section id="selected-work" className={styles.selected} aria-labelledby="selected-title">
-        <div className={styles.sectionHeading}>
-          <div><p className={styles.eyebrow}>A FEW THINGS I’VE MADE</p><h2 id="selected-title">Selected <em>work.</em></h2></div>
-          <Link className={styles.textLink} href="/projects">All work & notebooks</Link>
-        </div>
-        <ProjectGallery />
-      </section>
       <div className="hp" id="about">
       <style>{`
         /* Centred two-column page: text on the left, a framed photo and
@@ -77,8 +54,7 @@ export default function Home() {
         .hp {
           max-width: 1180px;
           margin: 0 auto;
-          padding: 72px 0 48px;
-          border-top: 1px solid var(--border);
+          padding: 12px 0 64px;
           scroll-margin-top: 110px;
           display: grid;
           grid-template-columns: minmax(0, 1fr) 320px;
@@ -215,7 +191,7 @@ export default function Home() {
         /* Phone and narrow tablet: one column — intro, photo, about, timeline */
         @media (max-width: 959px) {
           .hp {
-            padding: 48px 0;
+            padding: 0 0 48px;
             grid-template-columns: minmax(0, 1fr);
             grid-template-areas: "intro" "aside" "about";
             grid-template-rows: auto;
@@ -243,10 +219,10 @@ export default function Home() {
         <p className="hp-eyebrow">
           Singapore · Data Science · AI/ML · Intelligence Systems
         </p>
-        <h2 className="hp-name">
+        <h1 className="hp-name">
           <span className="hp-name-first">KEZIAH</span>
           <span className="hp-name-last">Vickraman</span>
-        </h2>
+        </h1>
         <ul className="hp-roles">
           {DESCRIPTORS.map((item) => (
             <li key={item}>
@@ -255,6 +231,9 @@ export default function Home() {
             </li>
           ))}
         </ul>
+        <div className={styles.actions}>
+          <a className={styles.primaryLink} href="#selected-work">Explore my work</a>
+        </div>
       </div>
 
       {/* ── Photo and timeline ── */}
@@ -273,7 +252,7 @@ export default function Home() {
                   fill
                   sizes="(min-width: 960px) 360px, (min-width: 640px) 50vw, 100vw"
                   className="object-cover object-center"
-                  loading="lazy"
+                  loading={i === 0 ? "eager" : "lazy"}
                 />
               </div>
             ))}
@@ -333,6 +312,13 @@ export default function Home() {
         <CursorNote />
       </section>
       </div>
+      <section id="selected-work" className={styles.selected} aria-labelledby="selected-title">
+        <div className={styles.sectionHeading}>
+          <div><p className={styles.eyebrow}>A FEW THINGS I’VE MADE</p><h2 id="selected-title">Selected <em>work.</em></h2></div>
+          <Link className={styles.textLink} href="/projects">All work & notebooks</Link>
+        </div>
+        <ProjectGallery />
+      </section>
       <WorkFooter />
     </main>
   );
