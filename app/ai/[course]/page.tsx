@@ -468,8 +468,16 @@ export default async function CoursePage(props: PageProps<"/ai/[course]">) {
         .tc-loop {
           list-style: none;
           display: grid;
-          grid-template-columns: repeat(5, minmax(0, 1fr));
+          grid-template-columns: repeat(var(--tc-count, 5), minmax(0, 1fr));
           gap: 22px;
+        }
+        /* six or more stages: two rows of three at mid widths, with the
+           single-row arrows and return line dropped (the numbers give the order) */
+        @media (min-width: 901px) and (max-width: 1179px) {
+          .tc--many .tc-loop { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 18px; }
+          .tc--many .tc-stage:not(:last-child)::after { content: none; }
+          .tc--many .tc-return-line { display: none; }
+          .tc--many .tc-return { margin-top: 14px; }
         }
         .tc-stage {
           position: relative;
@@ -746,9 +754,13 @@ export default async function CoursePage(props: PageProps<"/ai/[course]">) {
                 {course.toolchain.label}
               </h2>
               <p className="aic-hint">
-                An iterative loop. Select a stage, or step through it.
+                {course.toolchain.hint ??
+                  "An iterative loop. Select a stage, or step through it."}
               </p>
-              <Toolchain stages={course.toolchain.stages} />
+              <Toolchain
+                stages={course.toolchain.stages}
+                loopLabel={course.toolchain.loopLabel}
+              />
               {course.project && (
                 <ProjectCallout project={course.project} headingLevel="h3" />
               )}

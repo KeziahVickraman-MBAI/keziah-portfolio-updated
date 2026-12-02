@@ -40,7 +40,7 @@ const MODULES: ModuleData[] = [
     description:
       "Applied K-Means clustering to Singapore bank credit card customer data. Used the Elbow Method and Silhouette Scores to determine optimal k=3. Reduced dimensions with PCA to visualise clusters in 2D. Profiled each segment by income, visit frequency, and six survey attitude variables to build actionable customer personas.",
     insight:
-      "Cluster 0 — high income customers who love shopping but rarely visit the bank, likely using digital channels. Cluster 1 — lower income customers who dislike shopping but visit the bank most frequently. The segmentation revealed that branch visit frequency is inversely correlated with income — the customers you see least are often your most digitally engaged.",
+      "Cluster 0 — high income customers who love shopping but rarely visit the bank, likely using digital channels. Cluster 1 — lower income customers who dislike shopping but visit the bank most frequently. The segmentation showed that branch visit frequency is inversely correlated with income.",
     plots: [
       { src: "/images/python/dddm_m1_elbow.png", alt: "Elbow Method for optimal k selection" },
       { src: "/images/python/dddm_m1_ss.png", alt: "Silhouette Scores for cluster evaluation" },
@@ -60,14 +60,14 @@ const MODULES: ModuleData[] = [
         description:
           "Applied Association Rule Mining to Apple Store transaction data using the Apriori algorithm. Encoded transactions into a binary pivot table, then mined frequent itemsets and computed lift, leverage, and conviction metrics to identify high-value product pairings for cross-selling strategy.",
         insight:
-          "High lift alone is not enough — conviction is the better metric for cross-selling because it measures how much more likely the consequent is to occur given the antecedent, beyond what chance would predict. iPhone → AirPods had both high confidence and high conviction, making it the strongest bundle candidate.",
+          "Conviction was a better guide than lift for cross-selling, because it measures how much more likely the consequent is to occur given the antecedent, beyond what chance would predict. iPhone → AirPods had both high confidence and high conviction, making it the strongest bundle candidate.",
       },
       {
         label: "Regression & Feature Selection",
         description:
           "Built three linear regression models to predict customer annual spend using RFE feature selection — comparing 7, 6, 5, and 3 features. Evaluated using RMSE on a held-out test set.",
         insight:
-          "The 6-feature model outperformed the full 7-feature model — age was the dropped variable. Removing a noisy predictor improved generalisation. More features is not always better; RFE forces you to be honest about what actually predicts the outcome.",
+          "The 6-feature model, which dropped age, outperformed the full 7-feature model. Removing a noisy predictor improved generalisation.",
       },
     ],
     plots: [],
@@ -79,9 +79,9 @@ const MODULES: ModuleData[] = [
     title: "Program Evaluation and Causal Inference",
     tools: ["statsmodels", "scikit-learn", "lets-plot", "stargazer"],
     description:
-      "Four causal inference designs in one module. DiD on worker's compensation policy to test moral hazard. RDD on a tutoring program using kernel-weighted local linear regression. Synthetic Control to estimate West Germany's GDP counterfactual post-reunification. PSM and IPW to estimate the causal effect of manager training on employee engagement.",
+      "Applied four causal inference designs: DiD on a worker's compensation policy to test for moral hazard; RDD on a tutoring program using kernel-weighted local linear regression; Synthetic Control to estimate West Germany's GDP counterfactual after reunification; and PSM and IPW to estimate the causal effect of manager training on employee engagement.",
     insight:
-      "The tutoring program raised exit exam scores by approximately 14 percentage points — but only for students near the 70-point threshold. The RDD isolates this local average treatment effect cleanly. For the DiD, high-earning workers spent ~1.2 weeks longer on unemployment benefits after the policy change — a statistically significant moral hazard effect that survived sensitivity analysis across four model specifications.",
+      "The tutoring program raised exit exam scores by approximately 14 percentage points — but only for students near the 70-point threshold. The RDD estimates this as a local average treatment effect. For the DiD, high-earning workers spent ~1.2 weeks longer on unemployment benefits after the policy change — a statistically significant moral hazard effect that survived sensitivity analysis across four model specifications.",
     plots: [
       { src: "/images/python/dddm_m3_rdd.png", alt: "RDD — tutoring program exit exam scores near threshold" },
       { src: "/images/python/dddm_m3_sc.png", alt: "Synthetic Control — West Germany GDP counterfactual" },
@@ -98,7 +98,7 @@ const MODULES: ModuleData[] = [
     description:
       "Built three rule-based trading strategies on TSLA over a 10-year horizon — Momentum Strategy A (binary buy/short-sell based on 22 vs 120-day SMA crossover), Momentum Strategy B (buy/hold/sell with three states), and a Mean Reversion strategy using Bollinger Bands (42-day SMA ± 2 standard deviations). Compared cumulative returns of all three against a passive buy-and-hold benchmark.",
     insight:
-      "For TSLA, the passive buy-and-hold strategy substantially outperformed all three rule-based strategies. TSLA's returns are driven by long, volatile growth regimes — frequent signal-based exits cause momentum strategies to miss extended compounding periods. Mean reversion performed worst — TSLA is not a mean-reverting stock.",
+      "For TSLA, the passive buy-and-hold strategy substantially outperformed all three rule-based strategies. TSLA's returns are driven by long, volatile growth regimes — frequent signal-based exits cause momentum strategies to miss extended compounding periods. Mean reversion performed worst, consistent with TSLA not behaving as a mean-reverting stock.",
     plots: [
       { src: "/images/python/dddm_m4_comparison.png", alt: "Cumulative returns comparison — all strategies vs buy-and-hold" },
     ],
@@ -111,9 +111,9 @@ const MODULES: ModuleData[] = [
     title: "NLP, Sentiment Analysis & Applied LLMs",
     tools: ["nltk", "scikit-learn", "lets-plot", "ollama", "llama3.1"],
     description:
-      "Two tracks. First, ran VADER Sentiment Intensity Analysis on Glassdoor employee reviews for Amazon, Apple, and Microsoft — analysing pros and cons separately, computing compound scores, and building correlation matrices between sentiment and star ratings. Second, used a locally-run LLaMA 3.1 model via Ollama to generate structured JSON datasets on cancer survival rates and historical wars, then visualised them with LetsPlot.",
+      "Worked in two parts. First, ran VADER Sentiment Intensity Analysis on Glassdoor employee reviews for Amazon, Apple, and Microsoft — analysing pros and cons separately, computing compound scores, and building correlation matrices between sentiment and star ratings. Second, used a locally-run LLaMA 3.1 model via Ollama to generate structured JSON datasets on cancer survival rates and historical wars, then visualised them with LetsPlot.",
     insight:
-      "Apple led in both overall rating and positive sentiment in pros reviews. Amazon showed the most negative compound scores in cons. The LLM-generated cancer survival data revealed a clear two-tier split — prostate and thyroid cancers maintain high survival rates across 20 years, while pancreatic and lung cancers lose most survival probability within the first 5 years. The LLM as a data engine — not just a chatbot — was the real lesson here.",
+      "Apple led in both overall rating and positive sentiment in pros reviews. Amazon showed the most negative compound scores in cons. The LLM-generated cancer survival data revealed a clear two-tier split — prostate and thyroid cancers maintain high survival rates across 20 years, while pancreatic and lung cancers lose most survival probability within the first 5 years. The main takeaway was using an LLM to generate structured data, not only as a chatbot.",
     plots: [
       { src: "/images/python/dddm_m5_cancer_research_llm.png", alt: "LLM-generated cancer survival rate visualisation" },
       { src: "/images/python/dddm_m5_war_better_viz.png", alt: "Historical wars data — improved visualisation" },
@@ -130,7 +130,7 @@ const MODULES: ModuleData[] = [
     description:
       "Five integrated questions drawing from all six modules. Built a cosine similarity talent matching system with LLaMA-generated industry classifications and a NetworkX graph. Applied PSM+IPW to estimate the causal effect of digital marketing training on sales. Ran DiD on Trump's Liberation Day tariff announcement using yfinance stock data and LLaMA-classified supply chain profiles. Discovered cointegrated stock pairs (MS vs GS) via Affinity Propagation clustering and backtested a mean-reversion pairs trading strategy. Built a Structural Topic Model on hotel reviews using LLaMA with Pydantic schemas.",
     insight:
-      "Affinity Propagation outperformed K-Means with a higher silhouette score, and MS vs GS were confirmed cointegrated (p < 0.05). The backtest showed profitable periods during spread divergence, but sensitivity analysis revealed performance is highly sensitive to the lookback window — 22 days was optimal. For the tariffs DiD, the estimated effect was small and statistically insignificant across most specifications — Liberation Day didn't produce a measurable differential impact beyond the broad market crash both groups experienced.",
+      "Affinity Propagation outperformed K-Means with a higher silhouette score, and MS vs GS were confirmed cointegrated (p < 0.05). The backtest showed profitable periods during spread divergence, but sensitivity analysis revealed performance is highly sensitive to the lookback window — 22 days was optimal. For the tariffs DiD, the estimated effect was small and statistically insignificant across most specifications , meaning Liberation Day did not produce a measurable differential impact beyond the broad market fall both groups experienced.",
     plots: [
       { src: "/images/python/dddm_m6_network.png", alt: "NetworkX talent matching graph" },
       { src: "/images/python/dddm_m6_pairstradingec.png", alt: "Pairs trading backtest — MS vs GS spread" },
@@ -685,12 +685,12 @@ function Interlude() {
       </p>
 
       {[
-        "Before M5 and M6, my relationship with NLP was comfortable but shallow. I knew LDA. I knew tokenisation, stop words, sentiment lexicons, topic modelling. I thought that was the thing — that was 'doing NLP.'",
-        "Then I had to actually integrate a locally-run LLaMA model into an analytical pipeline and everything I thought I knew got quietly humbled.",
-        "The thing that stuck with me most wasn't the model. It was the JSON schema. I didn't realise how much work goes into making an LLM output something your code can actually use — not just text that looks right, but structured, parseable, validated output. The schema isn't just formatting. It's error flagging built in. It's the contract between your model and your system. Break the schema, break the pipeline. And suddenly you understand why every AI product you use is built on exactly this premise — the chat interface is the surface, the schema is the architecture underneath.",
-        "The other thing was context engineering. Everyone talks about prompt engineering like it's just about wording your question nicely. But what I learnt here is that the context you build around a prompt — the schema, the constraints, the system role, the structured output format — that's where the real design happens. The prompt is the surface. The context is the architecture.",
-        "Then came Pydantic. Defining HotelTopicGroup and HotelTopicResult as typed schemas — with field descriptions that the model actually reads as part of its instruction — made me realise that prompt engineering and software engineering are converging. You're not writing prompts anymore. You're writing contracts between a language model and a system.",
-        "I went into M5 knowing how to analyse text. I came out of M6 understanding how AI products are actually built. That gap was bigger than I expected — and crossing it felt like the real learning.",
+        "Before M5 and M6, my relationship with NLP was comfortable but shallow. I knew LDA. I knew tokenisation, stop words, sentiment lexicons, topic modelling. I thought that was what doing NLP meant.",
+        "Then I had to integrate a locally-run LLaMA model into an analytical pipeline, and I found out how much I had not yet learned.",
+        "What stuck with me most was the JSON schema rather than the model. I had not realised how much work goes into making an LLM produce output that code can use: structured, parseable and validated, not just text that looks right. The schema also flags errors and defines what the model must return to the rest of the system, so if the output breaks the schema, the pipeline breaks. That helped me understand how AI products are built behind the chat interface.",
+        "The second lesson was context engineering. Prompt engineering is often described as wording a question well, but I learnt that most of the design sits in the context around the prompt: the schema, the constraints, the system role and the output format.",
+        "Then came Pydantic. Defining HotelTopicGroup and HotelTopicResult as typed schemas — with field descriptions that the model actually reads as part of its instruction — showed me how closely prompt engineering and software engineering now overlap: the schema works as a contract between the language model and the system.",
+        "I went into M5 knowing how to analyse text, and came out of M6 understanding how AI products are built. The gap between the two was bigger than I expected.",
       ].map((para, i) => (
         <p
           key={i}
@@ -953,7 +953,7 @@ export default function PythonPage() {
             maxWidth: "100%",
           }}
         >
-          Six modules. Real datasets. Causal inference, algorithmic trading, NLP, and LLM integration — from first principles to production thinking.
+          Six modules applied to real datasets, covering clustering, supervised learning, causal inference, algorithmic trading, NLP, and LLM integration.
         </p>
       </header>
 

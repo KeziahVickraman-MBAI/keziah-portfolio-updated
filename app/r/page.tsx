@@ -37,7 +37,7 @@ const MODULES: ModuleData[] = [
     description:
       "Wrangled two real-world datasets — US medical disciplinary licensing records and Telco customer churn data. Built filtering pipelines, date extractions, and grouped summaries to answer business questions about state-level suspension patterns and customer attrition. Computed attrition probability by gender and payment method using a two-stage grouping approach.",
     insight:
-      "Male customers on electronic check payment had the highest attrition probability — a finding that emerged only after properly ungrouping and re-grouping the data. Unit of analysis decisions in group_by() change everything.",
+      "Male customers on electronic check payment had the highest attrition probability. This only showed up after ungrouping and re-grouping the data, because the unit of analysis chosen in group_by() determines the result.",
     plots: [{ src: "/images/m1_churn.png", alt: "Telco customer churn attrition analysis" }],
     plotLayout: "single",
     codeUrl: "https://github.com/KeziahVickraman/cdar-r-specialist/tree/main/module1_assessment",
@@ -64,9 +64,9 @@ const MODULES: ModuleData[] = [
     title: "Web Scraping and Data Insights",
     tools: ["rvest", "tidytext", "AFINN", "NRC", "glue"],
     description:
-      "Web scraping, NLP sentiment analysis, and cross-league salary comparison across three real-world datasets.",
+      "Worked with three real-world datasets, covering web scraping, NLP sentiment analysis, and a cross-league salary comparison.",
     insight:
-      "DBS received significantly higher volumes of negative emotion-coded reviews than UOB across all four sentiment categories — despite similar overall review counts. Volume alone doesn't tell the story; sentiment distribution does.",
+      "DBS received significantly higher volumes of negative emotion-coded reviews than UOB across all four sentiment categories — despite similar overall review counts. The difference was in how sentiment was distributed, not in review volume.",
     plots: [
       { src: "/images/m3_wages_comparison.png", alt: "Cross-league salary comparison" },
       { src: "/images/m3_reviews_AFINN.png", alt: "DBS vs UOB sentiment analysis — AFINN scores" },
@@ -83,7 +83,7 @@ const MODULES: ModuleData[] = [
     description:
       "Built a Random Forest model to predict football player market valuations using FIFA stats. Compared base vs polynomial feature engineering recipes with 10-fold cross validation and hyperparameter tuning. Productised the final model to score a hypothetical scouted player and output a valuation gap — Undervalued, Overvalued, or Fairly Priced.",
     insight:
-      "The polynomial recipe did not meaningfully outperform the base recipe after tuning. Complexity doesn't always win — and interpretability matters when you're handing a model to a scout who needs to trust it.",
+      "The polynomial recipe did not meaningfully outperform the base recipe after tuning, so the simpler base model was the better choice: it is easier to interpret for a scout who has to trust its valuations.",
     plots: [
       { src: "/images/m4_market_valuation.png", alt: "Football player market valuation model output" },
     ],
@@ -98,7 +98,7 @@ const MODULES: ModuleData[] = [
     description:
       "Built an interactive Shiny dashboard for stroke risk prediction. Users input clinical indicators — age, BMI, glucose level, smoking status, hypertension, heart disease history — and the app returns a real-time probability score with a colour-coded risk indicator powered by a Random Forest classifier.",
     insight:
-      "Imbalanced classes are a silent killer in medical prediction models. The model looked accurate on paper but was biased toward the majority class — handling class imbalance before tuning changed the results significantly.",
+      "The model looked accurate overall but was biased toward the majority class, a common problem in medical prediction. Handling the class imbalance before tuning changed the results significantly.",
     plots: [{ src: "/images/m5_shiny.png", alt: "Stroke risk prediction Shiny dashboard interface" }],
     plotLayout: "single",
     codeUrl: "https://github.com/KeziahVickraman/cdar-r-specialist/tree/main/module5_shinyapp",
@@ -111,7 +111,7 @@ const MODULES: ModuleData[] = [
     description:
       "Applied synthetic control methodology to estimate Brexit's causal impact on UK GDP — constructing a synthetic UK from weighted European comparators, then measuring the gap post-2020. Also built a calendar heatmap of US birth patterns (2010–2014) and an employee turnover prediction Shiny app with interaction feature engineering.",
     insight:
-      "The selective comparator model — using only economically similar European neighbours — told a sharper story than the full 52-country version. Domain knowledge in model design matters as much as the algorithm.",
+      "The selective comparator model, using only economically similar European neighbours, gave a clearer estimate than the full 52-country version. The choice of comparators affected the result as much as the method did.",
     plots: [
       { src: "/images/m6_brexit.png", alt: "Brexit synthetic control analysis — UK GDP gap" },
       { src: "/images/m6_sc.png", alt: "Synthetic control method visualisation" },
@@ -416,7 +416,7 @@ function PersonalApplication({
           >
             Margins of Winning for WNBA Finals teams across the decades: 1990s to present. Lollipop chart with decade
             facets and mean margin benchmarks. The shift to a best-of-5 format in 2005 coincides with increasing
-            margins — but the story is more nuanced than that.
+            margins.
           </p>
         </div>
       )}
@@ -523,7 +523,7 @@ function Capstone() {
           }}
         >
           The 2024–25 NBA season recorded 8 confirmed Achilles ruptures — nearly 6× the historical average. This
-          project asks: could we have seen this coming?
+          project asks whether that spike could have been anticipated.
         </p>
         <p
           style={{
@@ -536,7 +536,7 @@ function Capstone() {
         >
           Part 1 uses a Difference-in-Differences design to estimate whether high workload caused the spike. Part 2
           builds an XGBoost model on box score data to predict individual injury risk — with a temporal train/test
-          split that honestly simulates deployment.
+          split, so the model is tested on seasons it has not seen.
         </p>
         <p
           style={{
@@ -832,7 +832,7 @@ export default function RPage() {
               maxWidth: "100%",
             }}
           >
-            Six modules. Real datasets. Real Analysis. Ultimately culminated to one capstone that predicted an NBA injury before it happened.
+            Six modules of applied R, each on a real-world dataset, followed by a capstone on NBA Achilles injuries that combines causal inference and machine learning.
           </p>
       </header>
 

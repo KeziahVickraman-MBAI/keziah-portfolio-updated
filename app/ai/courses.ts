@@ -59,6 +59,8 @@ export interface ToolchainStage {
 
 export interface CourseToolchain {
   label: string;
+  hint?: string; // line under the heading
+  loopLabel?: string; // line under the stages, about the last stage leading back to the first
   stages: ToolchainStage[];
 }
 
@@ -230,8 +232,69 @@ export const COURSE_GROUPS: CourseGroup[] = [
         },
       },
       {
-        id: "autonomous-agents",
-        title: "Building Autonomous AI Agents with MCP, LangChain & LangGraph",
+        id: "autonomous-ai-agents",
+        title: "Building Autonomous AI Agents",
+        overview:
+          "This course taught me how to design an AI agent that works on its own: given a goal, it does the research, makes judgment calls, and delivers a result on a schedule, without me prompting it each time. I applied it to a real monitoring task: tracking how SimplyGo shows up in Singapore’s transport news.",
+        toolchain: {
+          label: "How it works · From agent to live dashboard",
+          hint: "A daily loop. Select a stage, or step through it.",
+          loopLabel: "↺ Tomorrow morning, Muse starts the loop again",
+          stages: [
+            {
+              stage: "Collect",
+              tool: "Muse",
+              description:
+                "Every morning, the agent scans The Straits Times for transport news, picks the top 10 stories, summarises each one, and checks every story for SimplyGo mentions.",
+            },
+            {
+              stage: "Report",
+              tool: "Gmail",
+              description:
+                "It emails a structured report in the same format every day: a SimplyGo highlight first, then the top 10 stories, each with a date, link and summary.",
+            },
+            {
+              stage: "Save",
+              tool: "GitHub",
+              description:
+                "The report is saved as a dated text file in the repository’s reports folder.",
+            },
+            {
+              stage: "Transform",
+              tool: "GitHub Actions",
+              description:
+                "The new file triggers a workflow. A Python parser reads every report, tags competitor apps (Grab, Gojek, TADA, Charge+ and others), and combines everything into one data file.",
+            },
+            {
+              stage: "Publish",
+              tool: "GitHub Pages",
+              description:
+                "The dashboard republishes with the new data about a minute after the report lands.",
+            },
+            {
+              stage: "Monitor",
+              tool: "Dashboard",
+              description:
+                "I check it daily: the latest stories with SimplyGo pinned first, competitor tags, search across past reports, and a link for each day.",
+            },
+          ],
+        },
+        learned: [
+          "An agent is only as good as its brief. Clear instructions mattered more than the model itself: what to check, what counts as a SimplyGo mention, and what format to return.",
+          "A fixed format connects AI to automation. Because Muse writes the same structure every day, a simple parser can turn its output into data. If the format drifts, the pipeline breaks.",
+          "Autonomous doesn’t mean unattended. Pipelines fail quietly. My deployments failed several times because of a timing problem on GitHub’s side, not my code, and I only noticed by checking the workflow runs. The fix was splitting the workflow into separate build and deploy jobs.",
+          "The agent reads, I judge. The dashboard surfaces what matters, but deciding what to act on stays with me.",
+          "Trust comes from being able to check. Every step can be traced, from the original article to the email, the saved file, the parsed data and the dashboard.",
+        ],
+        reflection: {
+          label: "Beyond building · Trust and oversight",
+          text: "The harder question with autonomous agents isn’t whether they can run alone, but how much to trust what they produce when no one is watching. An agent that can’t be audited can’t really be relied on, so I built every link in this pipeline to be visible and checkable.",
+        },
+        project: {
+          title: "SimplyGo Transport News Watch",
+          href: "https://keziahvickraman-mbai.github.io/simplygo-news-dashboard/",
+          linkText: "Explore the Dashboard",
+        },
       },
     ],
   },

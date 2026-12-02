@@ -5,7 +5,13 @@ import type { ToolchainStage } from "../courses";
 
 // The workflow as a loop: every stage stays visible, the selected one is
 // highlighted, and "Next" wraps from the last stage back to the first.
-export function Toolchain({ stages }: { stages: ToolchainStage[] }) {
+export function Toolchain({
+  stages,
+  loopLabel,
+}: {
+  stages: ToolchainStage[];
+  loopLabel?: string;
+}) {
   const [active, setActive] = useState(0);
   const count = stages.length;
   const current = stages[active];
@@ -13,7 +19,10 @@ export function Toolchain({ stages }: { stages: ToolchainStage[] }) {
   const isLast = active === count - 1;
 
   return (
-    <div className="tc">
+    <div
+      className={`tc${count > 5 ? " tc--many" : ""}`}
+      style={{ "--tc-count": count } as React.CSSProperties}
+    >
       <ol className="tc-loop">
         {stages.map((s, i) => (
           <li
@@ -38,7 +47,7 @@ export function Toolchain({ stages }: { stages: ToolchainStage[] }) {
       <div className="tc-return" aria-hidden="true">
         <span className="tc-return-line" />
         <span className="tc-return-label">
-          ↺ Loop back to {stages[0].stage} and iterate
+          {loopLabel ?? `↺ Loop back to ${stages[0].stage} and iterate`}
         </span>
       </div>
 
