@@ -48,44 +48,22 @@ function CollectScreen() {
 function ReportScreen() {
   return (
     <div className={s.win}>
-      <WindowBar>Gmail · Inbox</WindowBar>
-      <div className={s.body}>
-        <div className={s.mailHead}>
-          <span className={s.mailAvatar} aria-hidden="true" />
-          <div>
-            <p className={s.mailSubject}>Daily transport news report</p>
-            <p className={s.mailFrom}>Muse · to me</p>
-          </div>
+      <WindowBar>Gmail · Draft · Plain text</WindowBar>
+      <div className={`${s.body} ${s.mailBody}`}>
+        <p className={s.field}>Keziah Vickraman (gmail.com)</p>
+        <p className={`${s.field} ${s.fieldSubject}`}>ST Transport — SimplyGo — Top 10 — 2026-12-02</p>
+        <div className={s.plain}>
+          <p>ST Transport — SimplyGo — Top 10 — 2 December 2026</p>
+          <p>Date covered: 4 August – 30 November 2026</p>
+          <p>Checked: The Straits Times public transport pages, 2 December 2026, about 9.00am SGT. No sign-in, no paywall bypass.</p>
+          <p className={s.plainHead}>SIMPLYGO HIGHLIGHT</p>
+          <p>Four of the top 10 mention SimplyGo, but none is new: there was no SimplyGo article at all in November 2026. The most recent mention is from 23 November, when a bus engine fire in Braddell Road delayed eight bus services by up to 50 minutes…</p>
+          <p className={s.plainHead}>TOP 10</p>
+          <p>1. Bus catches fire in Braddell Road, causing evening rush-hour jam; no injuries reported</p>
+          <p>Date: 23 November 2026, 9.46pm</p>
+          <p>Link: https://www.straitstimes.com/singapore/bus-catches-fire-in-braddell-road-…</p>
+          <p>Summary: A bus engine compartment caught fire in Braddell Road on 23 November; SCDF was alerted at 6.55pm and put the fire out with one water jet…</p>
         </div>
-        <div className={s.highlight}>
-          <p className={s.tagLine}>SimplyGo highlight</p>
-          <p className={s.storyTitle}>
-            SimplyGo fixes two-day pre-peak discount glitch that affected 219,986 journeys a day
-          </p>
-          <span className={s.skel} style={{ width: "92%" }} />
-          <span className={s.skel} style={{ width: "64%" }} />
-        </div>
-        <p className={s.tagLine}>Top 10 stories</p>
-        <ol className={s.mailList}>
-          <li>
-            <span className={s.newsNum}>1</span>
-            <div>
-              <p className={s.storyTitle}>
-                Facial recognition fare payment trial at Punggol Coast MRT station for selected public officers
-              </p>
-              <p className={s.meta}>date · link</p>
-              <span className={s.skel} style={{ width: "86%" }} />
-            </div>
-          </li>
-          <li>
-            <span className={s.newsNum}>2</span>
-            <div>
-              <span className={s.skel} style={{ width: "70%", height: 9 }} />
-              <p className={s.meta}>date · link</p>
-              <span className={s.skel} style={{ width: "80%" }} />
-            </div>
-          </li>
-        </ol>
       </div>
     </div>
   );
@@ -169,34 +147,44 @@ function PublishScreen() {
 }
 
 function MonitorScreen() {
+  const days = [
+    ["Wed, 2 Dec", "4 SimplyGo, 1 other app story"],
+    ["Tue, 1 Dec", "4 SimplyGo, 1 other app story"],
+    ["Mon, 30 Nov", "2 SimplyGo, 1 other app story"],
+  ];
   return (
     <div className={s.win}>
       <WindowBar>SimplyGo Transport News Watch</WindowBar>
       <div className={s.body}>
         <div className={s.dashTop}>
-          <span className={s.filter}>All SimplyGo mentions</span>
-          <span className={s.search}>Search past reports</span>
+          <div>
+            <p className={s.dashTitle}>Transport news watch</p>
+            <p className={s.meta}>Straits Times transport stories, checked daily for SimplyGo and other transport apps.</p>
+          </div>
+          <span className={s.search}>Search all reports</span>
         </div>
-        <ol className={s.cards}>
-          <li className={s.cardPinned}>
-            <p className={s.tagLine}>Pinned · SimplyGo</p>
-            <p className={s.storyTitle}>
-              SimplyGo fixes two-day pre-peak discount glitch that affected 219,986 journeys a day
-            </p>
-            <span className={s.chipRow}>
-              <span className={s.chip}>SimplyGo</span>
-            </span>
-          </li>
-          <li>
-            <p className={s.storyTitle}>
-              Facial recognition fare payment trial at Punggol Coast MRT station for selected public officers
-            </p>
-            <span className={s.chipRow}>
-              <span className={s.chipSoft}>Grab</span>
-              <span className={s.chipSoft}>TADA</span>
-            </span>
-          </li>
-        </ol>
+        <div className={s.dashGrid}>
+          <div className={s.timeline}>
+            <span className={s.filter}>All SimplyGo mentions</span>
+            <ol>
+              {days.map(([d, n], i) => (
+                <li key={d} className={i === 0 ? s.dayOn : undefined}>
+                  <strong>{d}</strong>
+                  <span>{n}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div>
+            <p className={s.dashDate}>Wednesday, 2 December 2026</p>
+            <p className={s.meta}>10 stories. 4 mention SimplyGo. 1 mentions other transport apps.</p>
+            <div className={s.news2}>
+              <p className={s.newsHead}>SimplyGo in the news</p>
+              <p className={s.newsLink}>Bus catches fire in Braddell Road, causing evening rush-hour jam; no injuries reported</p>
+              <p className={s.meta}>23 November 2026, 9.46pm</p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -280,7 +268,7 @@ export function MuseLoop({
 
       <p className={s.foot}>
         <span>{loopLabel}</span>
-        <span className={s.note}>Illustrative mock-ups of each stage</span>
+        <span className={s.note}>Mock-ups based on the real email and dashboard</span>
       </p>
     </div>
   );

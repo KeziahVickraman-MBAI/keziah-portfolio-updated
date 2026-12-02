@@ -298,7 +298,7 @@ export const COURSE_GROUPS: CourseGroup[] = [
         project: {
           title: "SimplyGo Transport News Watch",
           href: "https://keziahvickraman-mbai.github.io/simplygo-news-dashboard/",
-          linkText: "Explore the Dashboard",
+          linkText: "View Dashboard",
         },
       },
     ],

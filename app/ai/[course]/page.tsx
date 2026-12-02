@@ -776,7 +776,11 @@ export default async function CoursePage(props: PageProps<"/ai/[course]">) {
         )}
 
         <div className="aic-content">
-          <ProjectShowcase key={course.id} courseId={course.id} />
+          {course.toolchain?.variant === "muse" && course.project ? (
+            <ProjectCallout project={course.project} headingLevel="h2" />
+          ) : (
+            <ProjectShowcase key={course.id} courseId={course.id} />
+          )}
           <div id="course-writeup" style={{ scrollMarginTop: "140px" }} />
           {course.sections?.map((section, i) => (
             <NumberedSection
@@ -810,7 +814,7 @@ export default async function CoursePage(props: PageProps<"/ai/[course]">) {
                   loopLabel={course.toolchain.loopLabel}
                 />
               )}
-              {course.project && (
+              {course.project && course.toolchain.variant !== "muse" && (
                 <ProjectCallout project={course.project} headingLevel="h3" />
               )}
             </section>
