@@ -50,23 +50,24 @@ const PROJECTS = [
   {
     id: "career",
     category: "AI / PRODUCT",
-    status: "Under maintenance",
+    status: "Being rebuilt",
     title: "Masters Career App",
-    description: "A career-preparation app connecting relevant repositories, interview practice, and job discovery. I’m currently fixing the app; some features may not work as expected.",
-    tags: ["AI-assisted preparation", "SMU Masters"],
-    previewTitle: "CAREER COMPANION",
-    previewLabel: "FROM EXPLORING TO INTERVIEWING",
-    headline: "Your next role.",
-    emphasis: "Your own roadmap.",
+    description: "A career-preparation app for SMU Masters students, now being rebuilt into a cleaner version that works. It brings together a GitHub repository explorer with AI summaries, programme- and role-specific interview practice, a Singapore job board with an application tracker, and a contacts tool for outreach preparation.",
+    tags: ["AI-assisted preparation", "SMU Masters", "Rebuild in progress"],
+    previewTitle: "SMU CAREER COMPANION",
+    previewLabel: "FOR SMU MASTERS STUDENTS",
+    headline: "The career tool that actually",
+    emphasis: "respects your intelligence.",
     stages: [
-      { icon: "⌘", title: "Discover", detail: "Relevant GitHub repos" },
-      { icon: "✦", title: "Prepare", detail: "Role-specific questions" },
-      { icon: "◎", title: "Apply", detail: "Singapore job listings" },
+      { icon: "⌘", title: "GitHub", detail: "Repos matched to your role and skills" },
+      { icon: "✦", title: "Interview Prep", detail: "Programme and role-specific practice" },
+      { icon: "◎", title: "Job Board", detail: "Singapore listings and a tracker" },
+      { icon: "✉", title: "Contacts", detail: "Brief, likely questions, outreach notes" },
     ],
-    foot: "A personalised path from skills to opportunities.",
-    caption: "Product workflow illustration · App under maintenance",
+    foot: "Four tools in one dashboard. Rebuild in progress.",
+    caption: "Based on the rebuilt app's dashboard · Still in progress",
     href: "https://smu-masters-career-app.vercel.app/",
-    action: "Preview app · being fixed",
+    action: "Open app",
     detailHref: null,
     detailLabel: null,
     code: "https://github.com/KeziahVickraman/smu-masters-career-app",
@@ -90,7 +91,7 @@ export function ProjectGallery() {
               <div className={styles.appCanvas}>
                 <p className={styles.previewLabel}>{project.previewLabel}</p>
                 <p className={styles.previewHeadline}>{project.headline}<br /><em>{project.emphasis}</em></p>
-                <div className={styles.workflow}>
+                <div className={styles.workflow} style={{ gridTemplateColumns: `repeat(${project.stages.length === 4 ? 2 : project.stages.length}, minmax(0, 1fr))` }}>
                   {project.stages.map((stage) => (
                     <div key={stage.title}><span aria-hidden="true">{stage.icon}</span><strong>{stage.title}</strong><small>{stage.detail}</small></div>
                   ))}

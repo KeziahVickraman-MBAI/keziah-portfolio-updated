@@ -5,7 +5,7 @@ import styles from "@/components/Portfolio.module.css";
 
 export const metadata: Metadata = {
   title: "Selected Work — Keziah Vickraman",
-  description: "Explore SEC earnings agents and related news-monitoring workflows, IPL sports research, and a career-preparation app under maintenance.",
+  description: "Explore SEC earnings agents and related news-monitoring workflows, IPL sports research, and a career-preparation app being rebuilt.",
 };
 
 export default function ProjectsPage() {
