@@ -10,6 +10,7 @@ import {
   type CourseSection,
 } from "../courses";
 import { Toolchain } from "./Toolchain";
+import { ProjectShowcase } from "./ProjectShowcase";
 
 // Only courses with portfolio content get a page; anything else is a 404.
 export const dynamicParams = false;
@@ -736,6 +737,8 @@ export default async function CoursePage(props: PageProps<"/ai/[course]">) {
         )}
 
         <div className="aic-content">
+          <ProjectShowcase key={course.id} courseId={course.id} />
+          <div id="course-writeup" style={{ scrollMarginTop: "140px" }} />
           {course.sections?.map((section, i) => (
             <NumberedSection
               key={section.id}
