@@ -88,3 +88,5 @@
   .page :global(.animate-fade-up) { opacity: 1; }
   :global(html) { scroll-behavior: auto; }
 }
+
+.newsVisual { background: #25314a; }
