@@ -78,6 +78,8 @@ export interface CourseProject {
 export interface Course {
   id: string;
   title: string;
+  // An item that links straight to an external page instead of a course page
+  externalUrl?: string;
   overview?: string;
   toolchain?: CourseToolchain;
   built?: string[];
@@ -94,8 +96,9 @@ export interface CourseGroup {
   id: string;
   label: string;
   title: string;
-  accent: "gold" | "teal";
+  accent: "gold" | "teal" | "coral";
   period?: { dates: string; status?: string };
+  description?: string;
   courses: Course[];
 }
 
@@ -514,6 +517,21 @@ export const COURSE_GROUPS: CourseGroup[] = [
       },
       { id: "operations-and-ai", title: "Operations and AI" },
       { id: "ai-powered-marketing", title: "AI-Powered Marketing" },
+    ],
+  },
+  {
+    id: "bridging-it-business",
+    label: "Guide for teammates",
+    title: "Bridging IT and Business",
+    accent: "coral",
+    description:
+      "Collaborating on GitHub is usually taught through git commands, which leaves non-technical teammates out. This guide walks the team through the branch, pull request and merge loop step by step, with teammates asking Claude in plain English to do the git work, so business and IT teammates can work in the same repository.",
+    courses: [
+      {
+        id: "github-collaboration-guide",
+        title: "GitHub Collaboration Guide",
+        externalUrl: "https://github-colab-guide-github-guide.vercel.app/",
+      },
     ],
   },
 ];

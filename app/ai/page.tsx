@@ -17,6 +17,25 @@ export const metadata: Metadata = {
 // Courses with content link to their own page; the rest show a placeholder.
 
 function CourseRow({ course }: { course: Course }) {
+  if (course.externalUrl) {
+    return (
+      <li>
+        <a
+          href={course.externalUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="ai-row ai-row--link"
+        >
+          <h3 className="ai-row-title">{course.title}</h3>
+          <span className="ai-row-cta">
+            Open guide <span aria-hidden="true" className="ai-row-arrow ai-row-arrow--ext">↗</span>
+            <span className="sr-only"> (opens in a new tab)</span>
+          </span>
+        </a>
+      </li>
+    );
+  }
+
   if (!hasPortfolioContent(course)) {
     return (
       <li className="ai-row">
@@ -61,6 +80,9 @@ function CourseGroupList({ group }: { group: CourseGroup }) {
           </>
         )}
       </p>
+      {group.description && (
+        <p className="ai-group-desc">{group.description}</p>
+      )}
       <ul className="ai-rows">
         {group.courses.map((course) => (
           <CourseRow key={course.id} course={course} />
@@ -103,11 +125,24 @@ export default function AIPage() {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 40px 64px;
+          align-items: start;
         }
+        /* three groups: the first fills the left column, the other two stack on the right */
+        .ai-groups > :first-child:nth-last-child(3) { grid-row: 1 / span 2; }
 
         /* each group: a heading, one line of context, a ruled list */
         .ai-group--gold { --ai-accent: var(--accent); }
         .ai-group--teal { --ai-accent: var(--accent2); }
+        .ai-group--coral { --ai-accent: var(--accent3); }
+        /* the third colour marks a standout section: tinted panel, coloured edge */
+        .ai-group--coral {
+          padding: 22px 24px 8px;
+          background: color-mix(in srgb, var(--ai-accent) 8%, var(--surface));
+          border-left: 3px solid var(--ai-accent);
+          border-radius: 0 6px 6px 0;
+        }
+        .ai-group--coral .ai-group-meta { color: var(--ai-accent); }
+        .ai-group--coral .ai-rows { border-top-width: 2px; }
         .ai-group-title {
           font-family: var(--font-playfair), Georgia, serif;
           font-weight: 700;
@@ -120,6 +155,13 @@ export default function AIPage() {
           font-size: 13px;
           line-height: 1.5;
           color: var(--subtle);
+        }
+        .ai-group-desc {
+          margin-top: 12px;
+          max-width: 62ch;
+          font-size: 13px;
+          line-height: 1.7;
+          color: var(--text);
         }
         .ai-rows {
           list-style: none;
@@ -158,6 +200,7 @@ export default function AIPage() {
         .ai-row--link .ai-row-title { transition: color 0.2s ease; }
         .ai-row--link:hover .ai-row-title { color: var(--ai-accent); }
         .ai-row--link:hover .ai-row-arrow { transform: translateX(4px); }
+        .ai-row--link:hover .ai-row-arrow--ext { transform: translate(2px, -2px); }
         .ai-row--link:focus-visible {
           outline: 2px solid var(--ai-accent);
           outline-offset: 2px;
@@ -166,12 +209,14 @@ export default function AIPage() {
 
         @media (max-width: 860px) {
           .ai-groups { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+          .ai-groups > :first-child:nth-last-child(3) { grid-row: auto; }
         }
         @media (max-width: 640px) {
           .ai-page { padding: 92px 16px 48px; }
           .ai-groups { margin-top: 28px; }
           .ai-row { padding: 12px 0; }
           .ai-row-title { font-size: 13.5px; }
+          .ai-group--coral { padding: 18px 16px 6px; }
         }
       `}</style>
 
