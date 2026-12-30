@@ -371,7 +371,11 @@ export function validateBrief(value: unknown): ValidateResult {
           const slide: DeckSlide = { layout: layout(so.layout), headline: str(so.headline, `${at}.headline`) };
           if (isObj(so.content)) {
             const c = so.content;
-            const cols = strList(c.columns, `${at}.content.columns`, LIMITS.columns);
+            // Blank headers are kept so the others stay over their columns.
+            const colsRaw = list(c.columns, `${at}.content.columns`, LIMITS.columns).map((x, k) =>
+              str(x, `${at}.content.columns[${k}]`)
+            );
+            const cols = colsRaw.some(Boolean) ? colsRaw : [];
             const content: SlideContent = {
               lead: str(c.lead, `${at}.content.lead`, LIMITS.lead),
               points: list(c.points, `${at}.content.points`, LIMITS.points)

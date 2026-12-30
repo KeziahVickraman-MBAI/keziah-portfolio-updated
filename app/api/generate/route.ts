@@ -55,7 +55,7 @@ async function* generate(name: string, pick: string, website: string): AsyncGene
       yield next.value;
     }
   } catch (error) {
-    console.error("studio: deck writing failed", error instanceof Anthropic.APIError ? `${error.status} ${error.name}` : error);
+    console.error("studio: deck writing failed", error instanceof Anthropic.APIError ? `${error.status} ${error.name}: ${error.message}` : error);
     written.failure = describeApiError(error);
   }
 

@@ -7,6 +7,12 @@ import { clip, monthYear } from "./seed.ts";
 
 export const DECK_TOOL_NAME = "submit_deck";
 const LAYOUTS = ["facts", "stats", "timeline", "cards", "table", "list"] as const;
+type Layout = (typeof LAYOUTS)[number];
+// What fits on a slide of each layout; anything past these is dropped.
+const MAX_ITEMS: Record<Layout, number> = { facts: 6, stats: 4, timeline: 5, cards: 6, table: 0, list: 0 };
+const ITEM_TEXT: Record<Layout, number> = { facts: 24, stats: 110, timeline: 150, cards: 190, table: 0, list: 0 };
+const ITEM_TITLE: Record<Layout, number> = { facts: 64, stats: 48, timeline: 60, cards: 56, table: 0, list: 0 };
+const ITEM_LABEL: Record<Layout, number> = { facts: 24, stats: 12, timeline: 9, cards: 28, table: 0, list: 0 };
 
 const text = { type: "string" } as const;
 const obj = (properties: Record<string, unknown>) => ({
@@ -67,8 +73,8 @@ Layouts, and what each one reads:
 - stats: "items" as two to four big figures. "label" is the figure itself, short enough to set large ("US$2.8B", "42%", "11,000"); "title" says what it measures; "text" gives the period and one clause of context.
 - timeline: "items" as three to five events in date order. "label" is the year; "text" is one sentence under 150 characters.
 - cards: "items" as two to six cards. "title" under 50 characters; "text" one or two sentences under 190 characters; "label" is an optional short tag.
-- table: "columns" (two to five headers; the first names the row labels) and "rows" (up to seven; each row's first cell is its label). Keep cells under 60 characters. Good for comparing competitors or segments.
-- list: an optional "lead" and "points" as up to seven short statements.
+- table: "columns" (two to five headers under 28 characters; the first names the row labels and may be empty) and "rows" (up to six; each row's first cell is its label). Keep cells under 60 characters, or under 45 when there are five columns. Good for comparing competitors or segments.
+- list: "points" as up to seven statements under 150 characters each, or an optional "lead" with up to five points.
 
 Write plainly and specifically, in the register of a careful analyst: no hype, no filler, no rhetorical questions. Use the company's reporting currency. When the research is done, call ${DECK_TOOL_NAME} once with the whole deck.`;
 
@@ -110,7 +116,7 @@ const httpUrl = (v: unknown) => {
 };
 
 // Sources the model listed, then the ones the lookup found, without repeats.
-export function mergeSources(model: unknown, found: ResearchSource[], max = 12): ResearchSource[] {
+export function mergeSources(model: unknown, found: ResearchSource[], max = 8): ResearchSource[] {
   const out: ResearchSource[] = [];
   const add = (title: string, url: string) => {
     if (url && !out.some((s) => s.url === url)) out.push({ title: title || new URL(url).hostname, url });
@@ -129,22 +135,30 @@ export function deckFromModel(input: unknown, r: Research, now = new Date()): De
     if (!isObj(s)) continue;
     const slides = [];
     for (const sl of list(s.slides, 6)) {
-      if (!isObj(sl) || !LAYOUTS.includes(sl.layout as (typeof LAYOUTS)[number])) continue;
+      if (!isObj(sl) || !LAYOUTS.includes(sl.layout as Layout)) continue;
+      const layout = sl.layout as Layout;
+      // Each layout keeps only the fields it shows, at the sizes its slide holds.
+      const table = layout === "table";
+      const rawRows = table ? list(sl.rows, 6).map((row) => list(row, 5)) : [];
+      const width = Math.max(0, ...rawRows.map((row) => row.length));
+      // Narrower columns hold less: cells stay within two lines.
+      const cell = width >= 5 ? 46 : width === 4 ? 60 : 80;
+      const rows = rawRows.map((row) => row.map((c, k) => str(c, k === 0 ? 40 : cell))).filter((row) => row.some(Boolean));
+      const columns = table ? list(sl.columns, 5).map((c) => str(c, 28)).slice(0, width) : [];
+      const lead = layout === "facts" || layout === "list" ? str(sl.lead, layout === "facts" ? 420 : 240) : "";
       const content: SlideContent = {
         ...emptyContent(),
-        lead: str(sl.lead, 440),
-        points: list(sl.points, 7).map((p) => str(p, 240)).filter(Boolean),
-        items: list(sl.items, 6)
+        lead,
+        points: layout === "list" ? list(sl.points, lead ? 5 : 7).map((p) => str(p, 150)).filter(Boolean) : [],
+        items: list(sl.items, MAX_ITEMS[layout])
           .filter(isObj)
-          .map((it) => ({ label: str(it.label, 40), title: str(it.title, 120), text: str(it.text, 240) }))
+          .map((it) => ({ label: str(it.label, ITEM_LABEL[layout]), title: str(it.title, ITEM_TITLE[layout]), text: str(it.text, ITEM_TEXT[layout]) }))
           .filter((it) => it.label || it.title || it.text),
-        columns: list(sl.columns, 5).map((c) => str(c, 60)),
-        rows: list(sl.rows, 7)
-          .map((row) => list(row, 5).map((c) => str(c, 90)))
-          .filter((row) => row.some(Boolean)),
-        source: str(sl.source, 200),
+        columns: columns.length === width ? columns : [],
+        rows: rows.map((row) => [...row, ...Array<string>(width - row.length).fill("")]),
+        source: str(sl.source, 150),
       };
-      const headline = str(sl.headline, 120);
+      const headline = str(sl.headline, 100);
       const usable = content.lead || content.points.length || content.items.length || content.rows.length;
       if (headline && usable) slides.push({ layout: sl.layout as string, headline, content });
     }
@@ -163,7 +177,7 @@ export function deckFromModel(input: unknown, r: Research, now = new Date()): De
         {
           layout: "list",
           headline: "Where this came from",
-          content: { ...emptyContent(), points: sources.slice(0, 10).map((s) => clip(`${s.title}: ${s.url}`, 240)) },
+          content: { ...emptyContent(), points: sources.slice(0, 8).map((s) => `${clip(s.title, 60)}: ${clip(s.url, 100)}`) },
         },
       ],
     });

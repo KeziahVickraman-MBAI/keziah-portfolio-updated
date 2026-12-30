@@ -132,7 +132,8 @@ html[data-preview] .slide + .slide { margin-top: 24px; }
 .facts dl { border-top: 3px solid var(--accent); }
 .facts dl > div { display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
 .facts dt { font: 600 12px/1.3 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.facts dd { font: 600 18px/1.3 var(--font-body); overflow-wrap: anywhere; }
+.facts dl > div { padding: 9px 0; }
+.facts dd { font: 600 17px/1.3 var(--font-body); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .facts dd small { font: 400 13px/1.3 var(--font-body); color: var(--muted); margin-left: 6px; }
 .facts--solo { grid-template-columns: 1fr; max-width: 860px; }
 
@@ -168,8 +169,8 @@ html[data-preview] .slide + .slide { margin-top: 24px; }
 .card .lbl { font: 600 11.5px/1.2 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--accent-text); margin-bottom: 6px; }
 
 /* ---------- table ---------- */
-.tbl { width: 100%; border-collapse: collapse; font: 400 15.5px/1.35 var(--font-body); }
-.tbl th, .tbl td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tbl { width: 100%; border-collapse: collapse; table-layout: fixed; font: 400 14.5px/1.35 var(--font-body); }
+.tbl th, .tbl td { text-align: left; padding: 9px 12px; overflow-wrap: anywhere; border-bottom: 1px solid var(--line); vertical-align: top; }
 .tbl thead th { font: 600 12px/1.3 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--accent-ink); background: var(--accent); border: 0; }
 .tbl tbody th { font-weight: 600; }
 .tbl tbody tr:nth-child(even) { background: var(--surface); }

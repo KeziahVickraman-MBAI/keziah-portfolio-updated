@@ -69,11 +69,29 @@ test("a model's answer becomes a valid deck; unusable parts are dropped", () => 
   assert.ok(deck);
   assert.ok(validateBrief(deck).ok);
   assert.deepEqual(deck.sections.map((s) => s.slides.map((x) => x.layout)), [["stats", "table"], ["list"]]);
+  const tbl = deck.sections[0].slides[1].content!;
+  assert.deepEqual(tbl.columns, ["", "Acme", "Rival"]);
+  assert.equal(tbl.columns.length, tbl.rows[0].length);
   assert.equal(deck.cover.emphasis, "payments first");
   assert.equal(deck.closing.line, "Thank you");
   const sources = deck.sections[1].slides[0].content?.points ?? [];
   assert.equal(sources.length, 2);
   assert.ok(!sources.join(" ").includes("javascript:"));
+  // more than a slide holds is dropped, and a layout keeps only its own fields
+  const big = answer();
+  const many = Array.from({ length: 9 }, (_, i) => ({ label: `L${i}`, title: `T${i}`, text: "x".repeat(400) }));
+  big.sections[0].slides = [
+    slide({ layout: "stats", headline: "Stats", items: many, points: ["stray"], rows: [["stray"]] }),
+    slide({ layout: "timeline", headline: "Timeline", items: many }),
+    slide({ layout: "table", headline: "Table", columns: ["a", "b"], rows: [["r", "1", "2"], ["s", "3"]] }),
+  ];
+  const capped = deckFromModel(big, r)!.sections[0].slides.map((x) => x.content!);
+  assert.equal(capped[0].items.length, 4);
+  assert.deepEqual([capped[0].points, capped[0].rows], [[], []]);
+  assert.equal(capped[1].items.length, 5);
+  assert.ok(capped[1].items[0].text.length <= 150);
+  assert.deepEqual(capped[2].columns, []); // two headers cannot label three columns
+  assert.deepEqual(capped[2].rows[1], ["s", "3", ""]);
   assert.equal(deckFromModel({ sections: [] }, r), null);
   assert.equal(deckFromModel("nope", r), null);
   assert.equal(mergeSources([{ title: "", url: "https://a.example/x" }], []).at(0)?.title, "a.example");

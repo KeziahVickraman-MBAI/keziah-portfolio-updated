@@ -16,7 +16,8 @@ import type { Research, ResearchEvent, ResearchSource } from "../../templates/li
 export const WRITER_MODEL = "claude-opus-5-5";
 const MAX_SEARCHES = 5;
 const MAX_ROUNDS = 4; // resumed turns plus one reminder to hand the deck over
-const MAX_TOKENS = 20000;
+// Covers thinking, the searches' turn and the deck. Unused room costs nothing; a cut-off deck is paid for and lost.
+const MAX_TOKENS = 64000;
 
 type StreamParams = Parameters<Anthropic["beta"]["messages"]["stream"]>[0];
 type Message = Anthropic.Beta.BetaMessage;
@@ -93,6 +94,9 @@ export async function* writeDeck(client: WriterClient, r: Research, now = new Da
             // An unreadable fragment only costs the log line.
           }
           yield step("search", query ? `Claude searched the web for “${query.slice(0, 120)}”` : "Claude searched the web");
+        } else if (block?.name === "code_execution") {
+          // This web search version can run its searches from code, to filter the results.
+          yield step("search", "Claude searched the web and filtered the results");
         }
       }
     }
