@@ -1,0 +1,11 @@
+<figure class="block block--table">
+  <table class="tbl">
+    <thead><tr><th>Item</th><th>What it shows</th><th>Source</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="strong">Row one</td><td>One short finding per row. Replace this text.</td><td>Where it came from</td><td><span class="chip chip--ok">Confirmed</span></td></tr>
+      <tr><td class="strong">Row two</td><td>Keep cells short; move detail to the text.</td><td>Where it came from</td><td><span class="chip chip--accent">In progress</span></td></tr>
+      <tr><td class="strong">Row three</td><td>Use the chips to tag each row at a glance.</td><td>Where it came from</td><td><span class="chip chip--warn">To check</span></td></tr>
+    </tbody>
+  </table>
+  {{#if label}}<figcaption class="cap"><b>{{label}}</b> {{caption}}</figcaption>{{/if}}
+</figure>

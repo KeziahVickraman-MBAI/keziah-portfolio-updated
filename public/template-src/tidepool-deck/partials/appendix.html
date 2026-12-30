@@ -1,0 +1,12 @@
+<section class="slide slide--appendix" data-type="appendix">
+  <div class="tag"><i>A</i><span class="t">Appendix</span></div>
+  <h2 class="headline">Appendix</h2>
+  <div class="body">
+    <ol class="app-grid">
+      {{#each appendixRows}}<li class="card lift lift--sm"><span class="num">{{letter}}</span><span class="at">{{title}}</span></li>
+      {{/each}}
+    </ol>
+  </div>
+  <svg class="wave wave--foot" viewBox="0 0 1280 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q 40 10 80 30 T 160 30 T 240 30 T 320 30 T 400 30 T 480 30 T 560 30 T 640 30 T 720 30 T 800 30 T 880 30 T 960 30 T 1040 30 T 1120 30 T 1200 30 T 1280 30 V60 H0Z"/></svg>
+  <div class="foot"><span>{{footer}}</span><span class="pg">{{page}} / {{totalPages}}</span></div>
+</section>

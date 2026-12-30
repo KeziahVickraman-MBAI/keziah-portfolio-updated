@@ -1,0 +1,36 @@
+<section class="sheet sheet--cover">
+  <div class="cover-top">
+    {{#if logo}}<img class="cover-logo" src="{{logo}}" alt="">{{/if}}
+    <div class="tag">{{#if course}}<i>{{course}}</i>{{/if}}<span class="t">{{eyebrow}}</span></div>
+    <h1 class="title">{{titleBefore}}{{#if titleEm}}<em>{{titleEm}}</em>{{/if}}{{titleAfter}}</h1>
+    {{#if company}}<p class="company">{{company}}</p>{{/if}}
+    <div class="cover-body">
+      <p class="subtitle">{{subtitle}}</p>
+      <div class="cover-art">
+        {{#if coverImage}}<div class="cover-photo"><img src="{{coverImage}}" alt=""></div>{{/if}}
+        <div class="trio" aria-hidden="true"><img class="shark s1" src="art/shark-bag.webp" alt=""><img class="shark s2" src="art/shark-coin.webp" alt=""><img class="shark s3" src="art/shark-heart.webp" alt=""></div>
+        <p class="note" aria-hidden="true">the crew, ready to dive in</p>
+      </div>
+    </div>
+    <div class="lurk" aria-hidden="true"><img class="fin" src="art/fin.svg" alt=""><span class="note">← someone is lurking</span></div>
+  </div>
+  <div class="waterline"><svg viewBox="0 0 800 34" preserveAspectRatio="none" aria-hidden="true"><path class="fill" d="M0 24 Q 25 8 50 24 T 100 24 T 150 24 T 200 24 T 250 24 T 300 24 T 350 24 T 400 24 T 450 24 T 500 24 T 550 24 T 600 24 T 650 24 T 700 24 T 750 24 T 800 24 V34 H0Z"/><path class="crest" d="M0 24 Q 25 8 50 24 T 100 24 T 150 24 T 200 24 T 250 24 T 300 24 T 350 24 T 400 24 T 450 24 T 500 24 T 550 24 T 600 24 T 650 24 T 700 24 T 750 24 T 800 24"/></svg></div>
+  <div class="cover-sea">
+    <div class="people card lift">
+      <div class="left">
+        <div class="lbl">{{#if group}}{{group}}{{/if}}</div>
+        <ul>{{#each members}}<li>{{name}}{{#if id}} <span>· {{id}}</span>{{/if}}</li>{{/each}}</ul>
+      </div>
+      <div class="right">
+        {{#if submittedTo}}<div class="lbl">Submitted to</div>
+        <p class="who">{{submittedTo}}</p>{{/if}}
+        {{#if course}}<div class="lbl">Course</div>
+        <p>{{course}}</p>{{/if}}
+        {{#if date}}<div class="lbl">Date</div>
+        <p>{{date}}</p>{{/if}}
+        {{#if wordLimit}}<div class="lbl">Word count</div>
+        <p>Limit {{wordLimit}} words</p>{{/if}}
+      </div>
+    </div>
+  </div>
+</section>

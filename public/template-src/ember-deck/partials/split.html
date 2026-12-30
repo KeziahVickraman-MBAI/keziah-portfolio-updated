@@ -1,0 +1,26 @@
+<section class="slide slide--content slide--split" data-type="split">
+  <header class="head"><span class="head__num">{{sectionNum}}</span><span class="head__label">{{sectionTitle}}</span></header>
+  {{#if logo}}<img class="slide-logo" src="{{logo}}" alt="">{{/if}}
+  <h2 class="headline">{{headline}}</h2>
+  <div class="body">
+    <div class="split">
+      <figure class="panel">
+        <p class="visual__title">State what the visual shows in one line</p>
+        <p class="visual__sub">Source · unit · period</p>
+        <div class="chart" aria-hidden="true"><span class="chart__col"><span class="chart__bar"></span></span><span class="chart__col"><span class="chart__bar"></span></span><span class="chart__col"><span class="chart__bar"></span></span><span class="chart__col"><span class="chart__bar"></span></span><span class="chart__col"><span class="chart__bar"></span></span></div>
+        <div class="chart__labels"><span>Item A</span><span>Item B</span><span>Item C</span><span>Item D</span><span>Item E</span></div>
+        <p class="callout"><span class="callout__dot"></span><span><b>Replace this sample chart</b> with your own chart, diagram or image.</span></p>
+      </figure>
+      <div class="panel panel--tint">
+        <p class="caps">Key points</p>
+        <ul class="bullets">
+          <li><b>Lead with the point</b>, then give the reason it holds. Replace this text.</li>
+          <li><b>Explain the method</b> in a sentence, so the audience can trust the visual.</li>
+          <li><b>Name one limit</b> or check, and say what it changes.</li>
+        </ul>
+        <p class="cta"><span>Full detail in the appendix</span><svg class="arrow" viewBox="0 0 16 12" aria-hidden="true" focusable="false"><path d="M1 6h13M9.5 1.5 14 6l-4.5 4.5"/></svg></p>
+      </div>
+    </div>
+  </div>
+  <footer class="foot"><span class="foot__text">{{footer}}</span><span class="foot__page">{{pageNum}}</span></footer>
+</section>

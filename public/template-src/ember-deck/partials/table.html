@@ -1,0 +1,31 @@
+<section class="slide slide--content slide--table" data-type="table">
+  <header class="head"><span class="head__num">{{sectionNum}}</span><span class="head__label">{{sectionTitle}}</span></header>
+  {{#if logo}}<img class="slide-logo" src="{{logo}}" alt="">{{/if}}
+  <h2 class="headline">{{headline}}</h2>
+  <div class="body">
+    <div class="tablewrap">
+      <div class="tablewrap__main">
+        <p class="caps">Sample table: replace the rows and columns</p>
+        <table class="table">
+          <thead><tr><th>Measure</th><th>Option A</th><th>Option B</th><th>Option C</th></tr></thead>
+          <tbody>
+            <tr><td>First measure</td><td>Value</td><td>Value</td><td>Value</td></tr>
+            <tr><td>Second measure</td><td>Value</td><td>Value</td><td>Value</td></tr>
+            <tr><td>Third measure</td><td>Value</td><td>Value</td><td>Value</td></tr>
+            <tr><td>Fourth measure</td><td>Value</td><td>Value</td><td>Value</td></tr>
+            <tr><td>Fifth measure</td><td>Value</td><td>Value</td><td>Value</td></tr>
+            <tr class="is-total"><td>Total</td><td>Sum</td><td>Sum</td><td>Sum</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Note: give the source and any assumptions under the table.</p>
+      </div>
+      <div class="panel panel--tint">
+        <p class="caps">How to read it</p>
+        <p>Say which row matters most and why, in two sentences. Replace this text.</p>
+        <p>Then say what the audience should take from the total.</p>
+        <div class="chips"><span class="pill">Assumption one</span><span class="pill">Assumption two</span><span class="pill">Assumption three</span></div>
+      </div>
+    </div>
+  </div>
+  <footer class="foot"><span class="foot__text">{{footer}}</span><span class="foot__page">{{pageNum}}</span></footer>
+</section>

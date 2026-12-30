@@ -1,0 +1,23 @@
+<section class="slide slide--steps slide--content" data-type="steps" data-sec="{{sectionNum}}">
+  <img class="leafart" src="art/leaves-right.webp" alt="">
+  <div class="inner">
+    <p class="kicker"><span class="kicker__n">{{sectionNum}}</span>{{sectionTitle}}</p>
+    <h2 class="head">{{headline}}</h2>
+    <div class="body">
+      <div class="panel steps">
+        <ol class="chain">
+          <li class="node"><span class="node__ic">1</span><h3>First step</h3><p>What happens, who does it and what it needs.</p><span class="label">Month 1</span></li>
+          <li class="node"><span class="node__ic">2</span><h3>Second step</h3><p>Keep each step to one short sentence.</p><span class="label">Month 2</span></li>
+          <li class="node"><span class="node__ic">3</span><h3>Third step</h3><p>Show what each step hands to the next.</p><span class="label">Month 3</span></li>
+          <li class="node"><span class="node__ic">4</span><h3>Result</h3><p>The outcome the steps lead to.</p><span class="label">Month 4</span></li>
+        </ol>
+        <div class="compare">
+          <div><p class="label">Before</p><p>How the work is done today, in one sentence.</p></div>
+          <div><p class="label">After</p><p>What is different once the steps are complete.</p></div>
+        </div>
+      </div>
+      <p class="takeaway"><span class="lab">Outcome</span><span>One sentence on what is in place when the last step is done.</span></p>
+    </div>
+  </div>
+  <div class="foot"><span class="foot__l">{{footer}}</span><span class="rail">{{#each agendaRows}}<i data-n="{{num}}"><b>{{num}}</b><span>{{title}}</span></i>{{/each}}</span><span class="pg">{{pageNum}}</span></div>
+</section>

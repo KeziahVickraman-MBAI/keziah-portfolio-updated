@@ -1,0 +1,14 @@
+<section class="slide slide--agenda" data-type="agenda">
+  <div class="tag"><i>00</i><span class="t">Contents</span></div>
+  <h2 class="headline">{{agendaHeading}}</h2>
+  {{#if agendaTagline}}<p class="tagline">{{agendaTagline}}</p>{{/if}}
+  <div class="agenda-wrap">
+    <ol class="agenda">
+      {{#each agendaRows}}<li><span class="num">{{num}}</span><div class="txt"><b>{{title}}<span>{{range}}</span></b>{{#if note}}<div class="an">{{note}}</div>{{/if}}</div></li>
+      {{/each}}{{#if hasAppendix}}<li class="is-appendix"><span class="num">A</span><div class="txt"><b>Appendix<span>{{appendixPage}}</span></b><div class="an">Supporting material</div></div></li>{{/if}}
+    </ol>
+    <div class="agenda-side" aria-hidden="true"><span class="note">let's dive in!</span><img class="shark" src="art/shark-bag.webp" alt=""></div>
+  </div>
+  <svg class="wave wave--foot" viewBox="0 0 1280 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q 40 10 80 30 T 160 30 T 240 30 T 320 30 T 400 30 T 480 30 T 560 30 T 640 30 T 720 30 T 800 30 T 880 30 T 960 30 T 1040 30 T 1120 30 T 1200 30 T 1280 30 V60 H0Z"/></svg>
+  <div class="foot"><span>{{footer}}</span><span class="pg">{{page}} / {{totalPages}}</span></div>
+</section>

@@ -1,0 +1,12 @@
+<section class="sheet sheet--contents">
+  <img class="art contents__fr" src="art/floral-right.webp" alt="">
+  <img class="art contents__cup" src="art/cup-navy.webp" alt="">
+  <p class="label">{{contentsHeading}}</p>
+  <h2 class="contents__head">{{title}}</h2>
+  {{#if contentsTagline}}<p class="contents__tag">{{contentsTagline}}</p>{{/if}}
+  <ol class="toc">
+    {{#each contentsRows}}<li><span class="toc__n">{{num}}</span><div><b>{{title}}</b>{{#if note}}<i>{{note}}</i>{{/if}}{{#if subsections}}<p class="toc__subs">{{#each subsections}}<span><small>{{num}}</small>{{title}}</span>{{/each}}</p>{{/if}}</div></li>
+    {{/each}}{{#if references}}<li class="toc--extra"><span class="toc__n">—</span><div><b>References</b></div></li>
+    {{/if}}{{#if hasAppendix}}<li class="toc--extra"><span class="toc__n">—</span><div><b>Appendices</b><p class="toc__subs">{{#each appendixRows}}<span><small>{{letter}}</small>{{title}}</span>{{/each}}</p></div></li>{{/if}}
+  </ol>
+</section>

@@ -1,0 +1,14 @@
+<section class="sheet sheet--contents">
+  <header class="ct-head">
+    {{#if contentsHeading}}<h2 class="ct-title">{{contentsHeading}}</h2>{{/if}}
+    {{#if contentsTagline}}<p class="ct-tag">{{contentsTagline}}</p>{{/if}}
+  </header>
+  <ol class="toc">
+    {{#each contentsRows}}<li class="toc-sec">
+      <div class="toc-row"><b>{{num}}</b><div><span class="t">{{title}}</span>{{#if note}}<span class="d">{{note}}</span>{{/if}}</div></div>
+      {{#if subsections}}<ul class="toc-sub">{{#each subsections}}<li><b>{{num}}</b><span>{{title}}</span></li>{{/each}}</ul>{{/if}}
+    </li>{{/each}}
+    {{#if references}}<li class="toc-sec toc-end"><div class="toc-row"><b>—</b><div><span class="t">References</span>{{#if citationStyle}}<span class="d">{{citationStyle}}</span>{{/if}}</div></div></li>{{/if}}
+    {{#if hasAppendix}}<li class="toc-sec toc-end"><div class="toc-row"><b>—</b><div><span class="t">Appendices</span><span class="d toc-app">{{#each appendixRows}}<span><i>{{letter}}</i> {{title}}</span>{{/each}}</span></div></div></li>{{/if}}
+  </ol>
+</section>

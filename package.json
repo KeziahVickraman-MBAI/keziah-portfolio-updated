@@ -6,13 +6,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test \"app/templates/lib/*.test.ts\""
   },
   "dependencies": {
     "@mdx-js/loader": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
     "@next/mdx": "^16.2.3",
     "@vercel/analytics": "^2.0.1",
+    "fflate": "^0.8.4",
     "gray-matter": "^4.0.3",
     "next": "16.2.3",
     "next-mdx-remote": "^6.0.0",

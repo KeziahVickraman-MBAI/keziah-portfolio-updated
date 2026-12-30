@@ -1,0 +1,16 @@
+<section class="slide slide--stats slide--content" data-type="stats" data-sec="{{sectionNum}}">
+  <img class="leafart" src="art/leaves-right.webp" alt="">
+  <div class="inner">
+    <p class="kicker"><span class="kicker__n">{{sectionNum}}</span>{{sectionTitle}}</p>
+    <h2 class="head">{{headline}}</h2>
+    <div class="body">
+      <div class="stats">
+        <div class="stat"><p class="stat__v">00%</p><p class="label">First measure</p><p>What the number means, in one sentence. Replace this text.</p><span class="src">Source: name, year</span></div>
+        <div class="stat"><p class="stat__v">0.0<small>x</small></p><p class="label">Second measure</p><p>Compare it with something the audience knows.</p><span class="src">Source: name, year</span></div>
+        <div class="stat"><p class="stat__v">$0.0m</p><p class="label">Third measure</p><p>Every number needs a source the audience can check.</p><span class="src">Source: name, year</span></div>
+      </div>
+      <p class="takeaway"><span class="lab">So what</span><span>One sentence on what the three numbers mean together.</span></p>
+    </div>
+  </div>
+  <div class="foot"><span class="foot__l">{{footer}}</span><span class="rail">{{#each agendaRows}}<i data-n="{{num}}"><b>{{num}}</b><span>{{title}}</span></i>{{/each}}</span><span class="pg">{{pageNum}}</span></div>
+</section>

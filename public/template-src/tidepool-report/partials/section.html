@@ -1,0 +1,6 @@
+<section class="section">
+  <div class="sec-head"><h2><span class="circle">{{sectionNumber}}</span><span>{{sectionTitle}}</span></h2></div>
+  {{#if sectionNote}}<p class="note sec-note">{{sectionNote}}</p>{{/if}}
+  {{#if subsections}}<ul class="in-sec">{{#each subsections}}<li><b>{{num}}</b>{{title}}</li>{{/each}}</ul>{{/if}}
+  {{{blocks}}}
+</section>

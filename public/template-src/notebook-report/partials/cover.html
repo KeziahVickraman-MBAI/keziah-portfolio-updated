@@ -1,0 +1,52 @@
+<section class="sheet sheet--cover">
+  <div class="cv-dark">
+    <div class="cv-in">
+      <div class="kick">{{#if course}}<b>{{course}}</b>{{/if}}{{#if eyebrow}}<span>{{eyebrow}}</span>{{/if}}</div>
+      <h1 class="cv-title">{{titleBefore}}{{#if titleEm}}<em>{{titleEm}}</em>{{/if}}{{titleAfter}}<i class="cv-dot" aria-hidden="true"></i></h1>
+      {{#if subtitle}}<p class="lede">{{subtitle}}</p>{{/if}}
+      <div class="stats">
+        <div><b>00</b><span>Replace this stat</span></div>
+        <div><b>00</b><span>Replace this stat</span></div>
+        <div><b>00</b><span>Replace this stat</span></div>
+      </div>
+    </div>
+    <div class="cv-panel">
+      <svg class="cv-diagram" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Placeholder diagram: a cluster of points around a centre, with outliers. Replace it with your own." fill="none" stroke="currentColor" stroke-linecap="round">
+        <rect x="10" y="10" width="280" height="380" rx="3" class="d-faint"/>
+        <path d="M10 200 H290 M150 10 V390" class="d-faint"/>
+        <path d="M10 70 H290 M10 330 H290 M80 10 V390 M220 10 V390" class="d-faint d-dash"/>
+        <circle cx="150" cy="200" r="34" class="d-ring d-ring--fill"/>
+        <circle cx="150" cy="200" r="70" class="d-ring d-dash"/>
+        <circle cx="150" cy="200" r="106" class="d-ring d-ring--far d-dash"/>
+        <path d="M150 200 L112 78 M150 200 L196 318 M150 200 L246 150" class="d-lead"/>
+        <path d="M144 200 h12 M150 194 v12" class="d-cross"/>
+        <g class="d-in"><circle cx="138" cy="190" r="3.2"/><circle cx="160" cy="186" r="3.2"/><circle cx="146" cy="214" r="3.2"/><circle cx="164" cy="207" r="3.2"/><circle cx="133" cy="207" r="3.2"/><circle cx="153" cy="178" r="3.2"/></g>
+        <g class="d-out"><circle cx="112" cy="78" r="3.6"/><circle cx="196" cy="318" r="3.6"/><circle cx="246" cy="150" r="3.6"/><circle cx="62" cy="168" r="3.6"/><circle cx="236" cy="262" r="3.6"/><circle cx="72" cy="262" r="3.6"/></g>
+        <g class="d-label"><text x="119" y="81">A</text><text x="203" y="321">B</text><text x="253" y="153">C</text><text x="69" y="171">D</text><text x="243" y="265">E</text><text x="79" y="265">F</text></g>
+        <g class="d-legend"><circle cx="24" cy="346" r="3" class="d-out-dot"/><text x="32" y="349">Outlying points</text><circle cx="24" cy="360" r="3" class="d-in-dot"/><text x="32" y="363">Cluster near the centre</text><text x="20" y="378">Replace this diagram with your own</text></g>
+      </svg>
+      {{#if coverImage}}<img class="cv-image" src="{{coverImage}}" alt="">{{/if}}
+    </div>
+  </div>
+  <div class="cv-low">
+    <div class="meta">
+      <div class="meta-who">
+        {{#if logo}}<img class="cv-logo" src="{{logo}}" alt="Logo">{{/if}}
+        {{#if members}}<div class="k">Prepared by{{#if group}} · {{group}}{{/if}}</div>
+        <ul class="people">{{#each members}}<li><span class="v">{{name}}</span>{{#if id}}<span class="pid">ID {{id}}</span>{{/if}}</li>{{/each}}</ul>{{/if}}
+        {{#if submittedTo}}<div class="k">Submitted to</div><div class="v">{{submittedTo}}</div>{{/if}}
+        {{#if date}}<div class="sub">{{#if course}}{{course}} · {{/if}}{{date}}</div>{{/if}}
+        {{#if company}}<div class="k">Subject</div><div class="plain">{{company}}</div>{{/if}}
+        {{#if wordLimit}}<div class="k">Word limit</div><div class="plain">{{wordLimit}} words <span class="muted">{{#if citationStyle}}· {{citationStyle}} references{{/if}}</span></div>{{/if}}
+      </div>
+      <div class="meta-toc">
+        <div class="k">Contents</div>
+        <ul class="fx">
+          {{#each contentsRows}}<li><b>{{num}}</b><span>{{title}}</span></li>{{/each}}
+          {{#if references}}<li><b>—</b><span>References</span></li>{{/if}}
+          {{#if hasAppendix}}<li><b>—</b><span>Appendices {{#each appendixRows}}<i class="ltr">{{letter}}</i>{{/each}}</span></li>{{/if}}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
