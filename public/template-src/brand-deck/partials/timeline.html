@@ -1,0 +1,10 @@
+<section class="slide slide--content slide--timeline" data-type="timeline">
+  <div class="top"><i>{{sectionNum}}</i><span class="t">{{sectionTitle}}</span>{{#if logo}}<img class="mark" src="{{logo}}" alt="">{{/if}}</div>
+  <h2 class="headline">{{headline}}</h2>
+  <div class="body">
+    {{#if items}}<ol class="timeline">{{#each items}}<li><div class="yr">{{label}}</div><div class="dot"></div>{{#if title}}<h3>{{title}}</h3>{{/if}}<p class="clamp">{{text}}</p></li>{{/each}}</ol>{{/if}}
+    {{#if noContent}}<div class="empty">Nothing on this slide yet.<br>Add its content in brief.json, or ask Claude Code to fill it from your sources.</div>{{/if}}
+    {{#if source}}<p class="src">{{source}}</p>{{/if}}
+  </div>
+  <div class="foot"><span>{{footer}}</span><span>{{page}} / {{totalPages}}</span></div>
+</section>

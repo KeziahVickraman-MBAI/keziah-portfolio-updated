@@ -50,6 +50,7 @@ test("applySeed with nothing keeps a valid brief", () => {
   assert.ok(validateBrief(JSON.parse(JSON.stringify(b))).ok);
 });
 
-test("every template has past work", () => {
-  for (const t of TEMPLATES) assert.ok(PAST_WORK.find((p) => p.template === t.id), t.id);
+test("every template made from my work has past work", () => {
+  // brand-deck is the studio's own deck, not one of my projects.
+  for (const t of TEMPLATES.filter((x) => x.id !== "brand-deck")) assert.ok(PAST_WORK.find((p) => p.template === t.id), t.id);
 });

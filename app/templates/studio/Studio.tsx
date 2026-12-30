@@ -6,25 +6,31 @@ import { buildDocument } from "../lib/assemble.ts";
 import { derive, contrast } from "../lib/brief.ts";
 import { briefFor, newCustomId, themeOf, type CustomTemplate } from "../lib/custom.ts";
 import { brandColors, buildPalette, dominantColors, type Harmony, type Palette } from "../lib/palette.ts";
-import { pastWorkFor } from "../lib/past-work.ts";
-import { getTemplate } from "../lib/registry.ts";
+import { RESEARCH_TEMPLATE, deckFromResearch, type Research, type ResearchEvent } from "../lib/research.ts";
 import { clip, normaliseHex } from "../lib/seed.ts";
-import { THEMEABLE } from "../lib/theme.ts";
+import { LOOKS, type Look } from "../lib/theme.ts";
 import { SlideFrame } from "../SlideFrame";
 import { absoluteTemplateUrl, useSources } from "../sources";
 import { deleteCustomTemplate, readCustomTemplates, saveCustomTemplate } from "../drafts";
 import styles from "./studio.module.css";
 
-interface BrandResult {
-  name: string;
-  description: string;
-  summary: string;
-  wikiUrl: string;
-  website: string;
-  themeColor: string;
-  logo: string;
-  logoSource: string;
-  others: { title: string; description: string }[];
+type Step = Extract<ResearchEvent, { type: "step" }>;
+
+// Reads the research route's stream: one JSON object per line.
+async function readEvents(res: Response, onEvent: (e: ResearchEvent) => void): Promise<void> {
+  const reader = res.body?.getReader();
+  if (!reader) throw new Error("The lookup did not answer.");
+  const dec = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    buf += dec.decode(value ?? new Uint8Array(), { stream: !done });
+    const lines = buf.split("\n");
+    buf = lines.pop() ?? "";
+    for (const line of lines) if (line.trim()) onEvent(JSON.parse(line) as ResearchEvent);
+    if (done) break;
+  }
+  if (buf.trim()) onEvent(JSON.parse(buf) as ResearchEvent);
 }
 
 const HARMONIES: { id: Harmony; label: string }[] = [
@@ -46,10 +52,11 @@ const ROLES: { key: keyof Palette; label: string }[] = [
   { key: "line", label: "Lines" },
 ];
 
+// Templates saved before the studio built its own deck used one of these layouts.
 const STYLE_NAMES: Record<string, string> = {
-  "ember-deck": "Editorial",
-  "teahouse-deck": "Classic",
-  "tidepool-deck": "Playful",
+  "ember-deck": "Ember layouts",
+  "teahouse-deck": "Teahouse layouts",
+  "tidepool-deck": "Tidepool layouts",
 };
 
 // Reads the logo's pixels in the browser (the server returns it as a data: URL, so the canvas is not tainted).
@@ -91,9 +98,9 @@ function RoughDeck({ custom }: { custom: CustomTemplate }) {
   if (error) return <p className={styles.error}>The preview could not load.</p>;
   if (!docs.length) return <div className={styles.loading}>Building the deck</div>;
   return (
-    <ol className={styles.slides} aria-label="Rough deck, all slides">
+    <ol className={styles.deck} aria-label="Generated deck, all slides">
       {docs.map((doc, i) => (
-        <li key={i} className={i === 0 ? styles.slideWide : styles.slide}>
+        <li key={i} className={styles.slide}>
           <SlideFrame doc={doc} title={`Slide ${i + 1}`} naturalWidth={1280} naturalHeight={720} />
         </li>
       ))}
@@ -117,7 +124,10 @@ function SavedList({ refresh, onDelete }: { refresh: number; onDelete: () => voi
               ))}
             </span>
             <span className={styles.savedName}>
-              {c.name} <span className={styles.muted}>· {STYLE_NAMES[c.base]}</span>
+              {c.name}{" "}
+              <span className={styles.muted}>
+                · {c.base === RESEARCH_TEMPLATE ? LOOKS.find((l) => l.id === c.look)?.name : STYLE_NAMES[c.base]}
+              </span>
             </span>
             <Link href={`/templates/${c.base}?t=${c.id}`} className={styles.link}>
               Open
@@ -142,17 +152,82 @@ function SavedList({ refresh, onDelete }: { refresh: number; onDelete: () => voi
 
 const noop = () => () => {};
 
+function Findings({ r }: { r: Research }) {
+  const empty = !r.facts.length && !r.numbers.length && !r.timeline.length && !r.offerings.length;
+  return (
+    <div className={styles.findings}>
+      {(r.facts.length > 0 || r.numbers.length > 0) && (
+        <div>
+          <h3>Facts</h3>
+          <dl className={styles.factList}>
+            {[...r.facts, ...r.numbers].map((f) => (
+              <div key={f.label}>
+                <dt>{f.label}</dt>
+                <dd>
+                  {f.value}
+                  {f.note && <span className={styles.muted}> ({f.note})</span>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+      {r.timeline.length > 0 && (
+        <div>
+          <h3>Timeline</h3>
+          <ul className={styles.plainList}>
+            {r.timeline.map((t) => (
+              <li key={t.year}>
+                <b>{t.year}</b> {t.text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {r.offerings.length > 0 && (
+        <div>
+          <h3>Products and services</h3>
+          <ul className={styles.plainList}>
+            {r.offerings.map((o) => (
+              <li key={o.title}>
+                <b>{o.title}</b> {o.text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {empty && <p className={styles.hint}>No facts, dates or products were found, so the deck has only a cover and an overview.</p>}
+      {r.sources.length > 0 && (
+        <div>
+          <h3>Sources</h3>
+          <ul className={styles.plainList}>
+            {r.sources.map((s) => (
+              <li key={s.url}>
+                <a href={s.url} target="_blank" rel="noopener noreferrer" className={styles.link}>
+                  {s.title}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function Studio() {
   const isClient = useSyncExternalStore(noop, () => true, () => false);
   const [name, setName] = useState("");
   const [website, setWebsite] = useState("");
   const [state, setState] = useState<"" | "loading" | "error">("");
   const [error, setError] = useState("");
-  const [brand, setBrand] = useState<BrandResult | null>(null);
+  const [steps, setSteps] = useState<Step[]>([]);
+  const [research, setResearch] = useState<Research | null>(null);
   const [seeds, setSeeds] = useState<string[]>([]);
   const [harmony, setHarmony] = useState<Harmony>("brand");
   const [overrides, setOverrides] = useState<Partial<Palette>>({});
-  const [base, setBase] = useState<string>("ember-deck");
+  const [look, setLook] = useState<Look>("clean");
   const [useLogo, setUseLogo] = useState(true);
   const [templateName, setTemplateName] = useState("");
   const [savedId, setSavedId] = useState<string | null>(null);
@@ -163,17 +238,28 @@ export function Studio() {
     if (!name.trim() && !website.trim()) return;
     setState("loading");
     setError("");
+    setSteps([]);
     setSavedId(null);
+    setStatus("");
     try {
       const q = new URLSearchParams({ name: name.trim(), website: website.trim() });
       if (title) q.set("title", title);
-      const res = await fetch(`/api/brand?${q}`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "The lookup did not work.");
+      const res = await fetch(`/api/research?${q}`);
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? "The lookup did not work.");
+      let result: Research | null = null;
+      let failure = "";
+      await readEvents(res, (e) => {
+        if (e.type === "step") setSteps((all) => [...all, e]);
+        else if (e.type === "result") result = e.research;
+        else failure = e.message;
+      });
+      if (failure) throw new Error(failure);
+      const data = result as Research | null;
+      if (!data) throw new Error("The lookup stopped before it finished. Try again.");
       const colours = data.logo ? await logoColors(data.logo) : [];
       const theme = normaliseHex(data.themeColor);
-      const s = Array.from(new Set([...(colours.length ? colours : []), ...(theme ? [theme] : [])]));
-      setBrand(data);
+      const s = Array.from(new Set([...colours, ...(theme ? [theme] : [])]));
+      setResearch(data);
       setSeeds(s);
       setOverrides({});
       setHarmony("brand");
@@ -181,7 +267,7 @@ export function Studio() {
       setState("");
       setStatus(
         s.length
-          ? `Palette made from ${data.logoSource || "the website"}.`
+          ? `Palette made from ${colours.length ? data.logoSource : "the website's theme colour"}.`
           : "No logo found, so the palette is made from the name. Pick colours below if you know them."
       );
     } catch (e) {
@@ -190,28 +276,30 @@ export function Studio() {
     }
   };
 
-  const generated = useMemo(() => buildPalette(seeds, harmony, brand?.name || name), [seeds, harmony, brand, name]);
+  const generated = useMemo(() => buildPalette(seeds, harmony, research?.name || name), [seeds, harmony, research, name]);
   const palette: Palette = { ...generated, ...overrides };
-  const company = brand?.name || name.trim();
+  const deck = useMemo(() => (research ? deckFromResearch(research) : null), [research]);
 
   const custom: CustomTemplate | null = useMemo(() => {
-    if (!company) return null;
+    if (!research || !deck) return null;
     return {
       id: savedId ?? "custom-preview",
-      name: templateName || `${company} deck`,
-      base,
-      company,
-      summary: clip(brand?.summary || brand?.description || "", 200),
-      website: brand?.website || website,
-      sourceUrl: brand?.wikiUrl || "",
+      name: templateName || `${research.name} deck`,
+      base: RESEARCH_TEMPLATE,
+      company: research.name,
+      summary: clip(research.summary || research.description || "", 200),
+      website: research.website,
+      sourceUrl: research.wikiUrl,
       harmony,
       palette,
-      logo: useLogo && brand?.logo ? brand.logo : null,
+      logo: useLogo && research.logo ? research.logo : null,
       created: new Date().toISOString(),
+      look,
+      brief: deck,
     };
     // palette is rebuilt each render from generated + overrides
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [company, templateName, base, brand, website, harmony, generated, overrides, useLogo, savedId]);
+  }, [research, deck, templateName, harmony, generated, overrides, useLogo, savedId, look]);
 
   // Preview follows edits after a short pause.
   const [previewCustom, setPreviewCustom] = useState<CustomTemplate | null>(null);
@@ -234,6 +322,7 @@ export function Studio() {
   };
 
   const lowPrimary = contrast(palette.primary, palette.paper) < 3;
+  const slideCount = deck ? derive(deck).slides.length : 0;
 
   return (
     <div className={styles.studio}>
@@ -257,67 +346,89 @@ export function Studio() {
             <input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="grab.com" maxLength={300} />
           </label>
           <button type="submit" className={styles.primary} disabled={state === "loading" || (!name.trim() && !website.trim())}>
-            {state === "loading" ? "Generating…" : "Generate"}
+            {state === "loading" ? "Looking it up…" : "Generate"}
           </button>
         </form>
         <p className={styles.hint}>
-          Looks the company up on Wikipedia and Wikidata for its summary, logo and website, then builds a palette from the
-          logo&rsquo;s colours.
+          Reads the company&rsquo;s Wikipedia article, its Wikidata record and its website, then builds a deck from what it
+          finds. Each step is listed below with a link to the source.
         </p>
-        {state === "error" && <p className={styles.error}>{error}</p>}
-        {brand && (
-          <div className={styles.found}>
-            {brand.logo && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={brand.logo} alt={`${brand.name} logo`} className={styles.logo} />
+
+        {(steps.length > 0 || state === "loading") && (
+          <ol className={styles.log} aria-label="Lookup steps" aria-live="polite">
+            {steps.map((s, i) => (
+              <li key={`${s.id}-${i}`} className={s.found ? styles.logDone : styles.logNone}>
+                <span className={styles.logMark} aria-hidden="true">
+                  {s.found ? "✓" : "–"}
+                </span>
+                <div>
+                  <p className={styles.logLabel}>
+                    {s.url ? (
+                      <a href={s.url} target="_blank" rel="noopener noreferrer" className={styles.link}>
+                        {s.label}
+                        <span className="sr-only"> (opens in a new tab)</span>
+                      </a>
+                    ) : (
+                      s.label
+                    )}
+                  </p>
+                  {s.detail && <p className={styles.muted}>{s.detail}</p>}
+                </div>
+              </li>
+            ))}
+            {state === "loading" && (
+              <li className={styles.logBusy}>
+                <span className={styles.logMark} aria-hidden="true">
+                  …
+                </span>
+                <p className={styles.logLabel}>Working</p>
+              </li>
             )}
-            <div>
-              <p className={styles.foundName}>
-                {brand.name}
-                {brand.description && <span className={styles.muted}> · {brand.description}</span>}
-              </p>
-              {brand.summary && <p className={styles.summary}>{clip(brand.summary, 260)}</p>}
-              <p className={styles.muted}>
-                {brand.wikiUrl && (
-                  <a href={brand.wikiUrl} target="_blank" rel="noopener noreferrer" className={styles.link}>
-                    Wikipedia<span className="sr-only"> (opens in a new tab)</span>
-                  </a>
-                )}
-                {brand.website && (
-                  <>
-                    {brand.wikiUrl && " · "}
-                    <a href={brand.website} target="_blank" rel="noopener noreferrer" className={styles.link}>
-                      {brand.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
-                      <span className="sr-only"> (opens in a new tab)</span>
-                    </a>
-                  </>
-                )}
-              </p>
-              {brand.others.length > 0 && (
-                <p className={styles.muted}>
-                  Not this one?{" "}
-                  {brand.others.slice(0, 3).map((o, i) => (
-                    <span key={o.title}>
-                      {i > 0 && ", "}
-                      <button type="button" className={styles.textButton} onClick={() => generate(o.title)}>
-                        {o.title}
-                      </button>
-                    </span>
-                  ))}
+          </ol>
+        )}
+        {state === "error" && <p className={styles.error}>{error}</p>}
+
+        {research && state !== "loading" && (
+          <>
+            <div className={styles.found}>
+              {research.logo && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={research.logo} alt={`${research.name} logo`} className={styles.logo} />
+              )}
+              <div>
+                <p className={styles.foundName}>
+                  {research.name}
+                  {research.description && <span className={styles.muted}> · {research.description}</span>}
                 </p>
-              )}
-              {brand.logo && (
-                <label className={styles.check}>
-                  <input type="checkbox" checked={useLogo} onChange={(e) => setUseLogo(e.target.checked)} /> Put the logo on the
-                  slides
-                </label>
-              )}
+                {research.summary && <p className={styles.summary}>{clip(research.summary, 320)}</p>}
+                {research.others.length > 0 && (
+                  <p className={styles.muted}>
+                    Not this one?{" "}
+                    {research.others.slice(0, 3).map((o, i) => (
+                      <span key={o.title}>
+                        {i > 0 && ", "}
+                        <button type="button" className={styles.textButton} onClick={() => generate(o.title)}>
+                          {o.title}
+                        </button>
+                      </span>
+                    ))}
+                  </p>
+                )}
+                {research.logo && (
+                  <label className={styles.check}>
+                    <input type="checkbox" checked={useLogo} onChange={(e) => setUseLogo(e.target.checked)} /> Put the logo on the
+                    slides
+                  </label>
+                )}
+              </div>
             </div>
-          </div>
+            <h3 className={styles.subStep}>What it found</h3>
+            <Findings r={research} />
+          </>
         )}
       </section>
 
-      {company && custom && (
+      {research && custom && state !== "loading" && (
         <>
           <section className={styles.block} aria-labelledby="st-2">
             <h2 id="st-2" className={styles.step}>
@@ -368,35 +479,34 @@ export function Studio() {
               )}
             </p>
             {lowPrimary && (
-              <p className={styles.warn}>The primary colour is light on the page. Text set in it will be hard to read.</p>
+              <p className={styles.hint}>
+                The primary colour is light, so the deck uses a darker shade of it wherever it is set as text.
+              </p>
             )}
           </section>
 
           <section className={styles.block} aria-labelledby="st-3">
             <h2 id="st-3" className={styles.step}>
-              3. Layout style
+              3. Look
             </h2>
-            <div className={styles.styles} role="radiogroup" aria-label="Layout style">
-              {THEMEABLE.map((id) => {
-                const past = pastWorkFor(id);
-                return (
-                  <label key={id} className={styles.styleCard}>
-                    <input type="radio" name="st-base" value={id} checked={base === id} onChange={() => setBase(id)} />
-                    <span className={styles.styleName}>{STYLE_NAMES[id] ?? getTemplate(id)?.name}</span>
-                    <span className={styles.muted}>Layouts from {past?.title ?? getTemplate(id)?.basedOn}</span>
-                  </label>
-                );
-              })}
+            <div className={styles.styles} role="radiogroup" aria-label="Look">
+              {LOOKS.map((l) => (
+                <label key={l.id} className={styles.styleCard}>
+                  <input type="radio" name="st-look" value={l.id} checked={look === l.id} onChange={() => setLook(l.id)} />
+                  <span className={styles.styleName}>{l.name}</span>
+                  <span className={styles.muted}>{l.note}</span>
+                </label>
+              ))}
             </div>
           </section>
 
           <section className={styles.block} aria-labelledby="st-4">
             <h2 id="st-4" className={styles.step}>
-              4. Rough template
+              4. The deck
             </h2>
             <p className={styles.hint}>
-              Every slide of the deck in your palette, with the company filled in. Content is placeholder text until you
-              finish it in the builder or Claude Code.
+              {slideCount} slides, built from what was found. The wording is taken from the sources, not rewritten, and a
+              slide is left out when nothing was found for it. Edit any of it in the builder.
             </p>
             {previewCustom && <RoughDeck custom={previewCustom} />}
           </section>
@@ -414,13 +524,14 @@ export function Studio() {
                 {savedId ? "Save changes" : "Save template"}
               </button>
               {savedId && (
-                <Link href={`/templates/${base}?t=${savedId}`} className={styles.secondary}>
+                <Link href={`/templates/${RESEARCH_TEMPLATE}?t=${savedId}`} className={styles.secondary}>
                   Open in the builder
                 </Link>
               )}
             </div>
             <p className={styles.hint}>
-              Saved in this browser. It then appears on the Templates page under &ldquo;Pick a previous template&rdquo;.
+              Saved in this browser with its content, palette and look. It then appears on the Templates page under
+              &ldquo;Pick a previous template&rdquo;.
             </p>
           </section>
         </>

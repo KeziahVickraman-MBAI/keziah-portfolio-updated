@@ -430,3 +430,99 @@
     flex-direction: column;
   }
 }
+
+/* ---------- lookup log and findings ---------- */
+.log {
+  list-style: none;
+  margin-top: 18px;
+  max-width: 820px;
+  display: grid;
+  gap: 10px;
+}
+.log li {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 8px;
+  align-items: baseline;
+}
+.logMark {
+  font-size: 13px;
+  color: var(--accent2);
+}
+.logNone .logMark,
+.logBusy .logMark {
+  color: var(--subtle);
+}
+.logLabel {
+  font-size: 14px;
+  color: var(--text);
+}
+.logBusy .logLabel {
+  color: var(--subtle);
+}
+.subStep {
+  margin-top: 26px;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+.findings {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 22px 40px;
+  max-width: 1100px;
+}
+@media (min-width: 860px) {
+  .findings {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.findings h3 {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.factList > div {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.factList dt {
+  color: var(--subtle);
+}
+.factList dd {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.plainList {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted, var(--subtle));
+  overflow-wrap: anywhere;
+}
+.plainList b {
+  color: var(--text);
+  margin-right: 4px;
+}
+.deck {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-top: 16px;
+}
+@media (min-width: 900px) {
+  .deck {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

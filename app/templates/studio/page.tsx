@@ -5,7 +5,7 @@ import styles from "./studio.module.css";
 
 export const metadata: Metadata = {
   title: "Template studio — Keziah Vickraman",
-  description: "Type a company name, get a colour palette and a rough deck in one of my layout styles, and save it as a template.",
+  description: "Type a company name. The studio looks it up, shows what it found with sources, and builds a deck from it in the company's colours.",
 };
 
 export default function StudioPage() {
@@ -16,8 +16,8 @@ export default function StudioPage() {
       </Link>
       <h1 className={styles.title}>Template studio</h1>
       <p className={styles.intro}>
-        Type a company name. The studio finds its logo, builds a colour palette from it, and lays out a rough deck in one
-        of my layout styles. Save it to use it as a template.
+        Type a company name. The studio looks the company up, shows what it found and where, and builds a deck from it in
+        the company&rsquo;s colours. Save it to keep it as a template.
       </p>
       <Studio />
     </main>

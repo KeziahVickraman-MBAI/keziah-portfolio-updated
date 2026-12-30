@@ -1,0 +1,10 @@
+<section class="slide slide--cover" data-type="cover">
+  <span class="shape s1" aria-hidden="true"></span><span class="shape s2" aria-hidden="true"></span><span class="shape s3" aria-hidden="true"></span>
+  {{#if logo}}<img class="logo" src="{{logo}}" alt="">{{/if}}
+  <div class="cover-text">
+    {{#if eyebrow}}<p class="eyebrow">{{#if course}}{{course}} · {{/if}}{{eyebrow}}</p>{{/if}}
+    <h1 class="display">{{titleBefore}}{{#if titleEm}}<em>{{titleEm}}</em>{{/if}}{{titleAfter}}</h1>
+    {{#if subtitle}}<p class="sub">{{subtitle}}</p>{{/if}}
+    <div class="meta">{{#if group}}<span>{{group}}</span>{{/if}}{{#if date}}<span>{{date}}</span>{{/if}}{{#if membersLine}}<span class="names">{{membersLine}}</span>{{/if}}</div>
+  </div>
+</section>

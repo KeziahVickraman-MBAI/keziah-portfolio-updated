@@ -39,9 +39,25 @@ export interface BriefBase {
   };
 }
 
+// What a slide says. Templates whose partials read these fields show them;
+// the others keep their own example text.
+export interface SlideItem {
+  label: string; // a year, a big number, or a small label
+  title: string;
+  text: string;
+}
+export interface SlideContent {
+  lead: string;
+  points: string[];
+  items: SlideItem[];
+  columns: string[];
+  rows: string[][];
+  source: string;
+}
 export interface DeckSlide {
   layout: string;
   headline: string;
+  content?: SlideContent;
 }
 export interface DeckSection {
   title: string;
@@ -88,6 +104,12 @@ export const LIMITS = {
   appendixItems: 12,
   short: 140,
   long: 2000,
+  lead: 480,
+  itemText: 260,
+  points: 10,
+  items: 6,
+  columns: 5,
+  rows: 8,
 } as const;
 
 // ---------------------------------------------------------------- defaults
@@ -345,7 +367,39 @@ export function validateBrief(value: unknown): ValidateResult {
         const o = obj(s);
         const slides = list(o.slides, `sections[${i}].slides`, LIMITS.slidesPerSection).map((sl, j) => {
           const so = obj(sl);
-          return { layout: layout(so.layout), headline: str(so.headline, `sections[${i}].slides[${j}].headline`) };
+          const at = `sections[${i}].slides[${j}]`;
+          const slide: DeckSlide = { layout: layout(so.layout), headline: str(so.headline, `${at}.headline`) };
+          if (isObj(so.content)) {
+            const c = so.content;
+            const cols = strList(c.columns, `${at}.content.columns`, LIMITS.columns);
+            const content: SlideContent = {
+              lead: str(c.lead, `${at}.content.lead`, LIMITS.lead),
+              points: list(c.points, `${at}.content.points`, LIMITS.points)
+                .map((x, k) => str(x, `${at}.content.points[${k}]`, LIMITS.itemText))
+                .filter(Boolean),
+              items: list(c.items, `${at}.content.items`, LIMITS.items)
+                .map((x, k) => {
+                  const io = obj(x);
+                  return {
+                    label: str(io.label, `${at}.content.items[${k}].label`, 40),
+                    title: str(io.title, `${at}.content.items[${k}].title`),
+                    text: str(io.text, `${at}.content.items[${k}].text`, LIMITS.itemText),
+                  };
+                })
+                .filter((x) => x.label || x.title || x.text),
+              columns: cols,
+              rows: list(c.rows, `${at}.content.rows`, LIMITS.rows)
+                .map((r, k) =>
+                  list(r, `${at}.content.rows[${k}]`, LIMITS.columns).map((x, m) =>
+                    str(x, `${at}.content.rows[${k}][${m}]`, LIMITS.short)
+                  )
+                )
+                .filter((r) => r.some(Boolean)),
+              source: str(c.source, `${at}.content.source`, 240),
+            };
+            if (hasContent(content)) slide.content = content;
+          }
+          return slide;
         });
         if (slides.length === 0) errors.push({ path: `sections[${i}].slides`, message: "Add at least one slide" });
         return {
@@ -391,6 +445,12 @@ export function validateBrief(value: unknown): ValidateResult {
   return errors.length ? { ok: false, errors } : { ok: true, brief };
 }
 
+export function hasContent(c: SlideContent | undefined | null): boolean {
+  return !!c && !!(c.lead || c.points.length || c.items.length || c.rows.length);
+}
+
+export const emptyContent = (): SlideContent => ({ lead: "", points: [], items: [], columns: [], rows: [], source: "" });
+
 // ---------------------------------------------------------------- derive
 
 export const pad2 = (n: number) => String(n).padStart(2, "0");
@@ -433,6 +493,7 @@ export interface DeckSlideEntry {
   sectionTitle: string;
   sectionNote: string;
   headline: string;
+  content?: SlideContent;
   index: number; // position in the deck, 0-based
 }
 
@@ -514,7 +575,7 @@ export function derive(brief: Brief): Derived {
       const sec = { sectionNum: pad2(i + 1), sectionTitle: s.title, sectionNote: s.note };
       const first = slides.length + 1;
       if (s.divider) push({ type: "divider", ...sec, headline: s.title });
-      s.slides.forEach((sl) => push({ type: sl.layout, ...sec, headline: sl.headline }));
+      s.slides.forEach((sl) => push({ type: sl.layout, ...sec, headline: sl.headline, content: sl.content }));
       const last = slides.length;
       d.agendaRows.push({
         num: pad2(i + 1),

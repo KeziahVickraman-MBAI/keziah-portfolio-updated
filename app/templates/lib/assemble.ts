@@ -1,4 +1,4 @@
-import { derive, inkFor, type Brief, type Derived } from "./brief.ts";
+import { derive, hasContent, inkFor, type Brief, type Derived, type SlideContent } from "./brief.ts";
 import type { Theme } from "./theme.ts";
 import { escapeHtml, fillTemplate, type Values } from "./fill.ts";
 
@@ -78,6 +78,22 @@ export function baseValues(brief: Brief, d: Derived, opts: BuildOptions = {}): V
   };
 }
 
+// The fields a slide partial can read for its content.
+export function contentValues(c: SlideContent | undefined): Values {
+  const has = hasContent(c);
+  return {
+    hasContent: has,
+    noContent: !has,
+    lead: c?.lead ?? "",
+    points: c?.points ?? [],
+    items: c?.items ?? [],
+    itemCount: c?.items.length ?? 0,
+    columns: c?.columns ?? [],
+    rows: (c?.rows ?? []).map((r) => ({ head: r[0] ?? "", cells: r.slice(1) })),
+    source: c?.source ?? "",
+  };
+}
+
 function missing(kind: "slide" | "block", type: string): string {
   const t = escapeHtml(type);
   return kind === "slide"
@@ -97,7 +113,7 @@ export function assemble(brief: Brief, sources: Sources, opts: BuildOptions = {}
       .map((s) => {
         const html = part(s.type);
         if (html === undefined) return missing("slide", s.type);
-        return fillTemplate(html, { ...values, ...s, layout: s.type });
+        return fillTemplate(html, { ...values, ...s, layout: s.type, ...contentValues(s.content) });
       })
       .join("\n");
   }

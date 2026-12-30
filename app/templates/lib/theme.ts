@@ -66,7 +66,65 @@ const MAPPERS: Record<string, Mapper> = {
     "--lav-d": shade(p.tertiary, 0.55),
     "--gold": p.tertiary,
   }),
+  "brand-deck": (p) => ({
+    "--bg": p.paper,
+    "--ink": p.ink,
+    "--muted": p.muted,
+    "--line": p.line,
+    "--surface": p.surface,
+    "--accent-text": deepen(p.primary, p.paper, 4.5),
+    "--c2": p.secondary,
+    "--c2-text": deepen(p.secondary, p.paper, 4.5),
+    "--c3": p.tertiary,
+    "--tint": shade(p.primary, 0.95, 0.25),
+    "--stage": shade(p.line, 0.9),
+    "--cover-bg": p.paper,
+    "--cover-ink": p.ink,
+    "--cover-muted": p.muted,
+    "--cover-eyebrow": deepen(p.primary, p.paper, 4.5),
+    "--shape-1": p.primary,
+    "--shape-2": p.tertiary,
+    "--shape-3": p.secondary,
+  }),
 };
+
+// Looks change the type, the corners and the cover of the brand deck.
+export type Look = "clean" | "bold" | "editorial";
+export const LOOKS: { id: Look; name: string; note: string }[] = [
+  { id: "clean", name: "Clean", note: "White cover, round shapes, sans-serif titles" },
+  { id: "bold", name: "Bold", note: "Cover in the brand colour, square corners, capitals" },
+  { id: "editorial", name: "Editorial", note: "Tinted cover, serif titles, fine corners" },
+];
+
+function lookVars(look: Look, p: Palette): Record<string, string> {
+  if (look === "bold") {
+    const on = inkFor(p.primary, p.ink);
+    return {
+      "--cover-bg": p.primary,
+      "--cover-ink": on,
+      "--cover-muted": on,
+      "--cover-eyebrow": on,
+      "--shape-1": p.ink,
+      "--shape-2": p.tertiary,
+      "--shape-3": p.paper,
+      "--radius": "0px",
+      "--shape-radius": "0px",
+      "--display-case": "uppercase",
+      "--display-spacing": "0em",
+    };
+  }
+  if (look === "editorial") {
+    return {
+      "--cover-bg": p.surface,
+      "--cover-eyebrow": deepen(p.primary, p.surface, 4.5),
+      "--cover-muted": deepen(p.muted, p.surface, 4.5),
+      "--radius": "3px",
+      "--font-display": 'Fraunces, Georgia, "Times New Roman", serif',
+      "--display-spacing": "-.01em",
+    };
+  }
+  return {};
+}
 
 export const THEMEABLE = Object.keys(MAPPERS);
 
@@ -76,13 +134,14 @@ export interface Theme {
   ink: string; // dark text used when the accent needs dark text
 }
 
-export function themeVars(base: string, p: Palette): Record<string, string> {
+export function themeVars(base: string, p: Palette, look: Look = "clean"): Record<string, string> {
   const m = MAPPERS[base];
-  return m ? m(p) : {};
+  if (!m) return {};
+  return base === "brand-deck" ? { ...m(p), ...lookVars(look, p) } : m(p);
 }
 
-export function buildTheme(base: string, p: Palette): Theme {
-  const vars = themeVars(base, p);
+export function buildTheme(base: string, p: Palette, look: Look = "clean"): Theme {
+  const vars = themeVars(base, p, look);
   const css = `:root{${Object.entries(vars)
     .map(([k, v]) => `${k}:${v};`)
     .join("")}}`;

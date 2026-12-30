@@ -154,7 +154,8 @@ export function Generator() {
     () => ({ ...seed, accent: useAccent ? seed.accent : null, hasLogo: useLogo && !!logo }),
     [seed, useAccent, useLogo, logo]
   );
-  const choices = useMemo(() => TEMPLATES.filter((t) => t.kind === kind), [kind]);
+  // The studio's own deck is opened from the studio, with content; it is not one of my past decks.
+  const choices = useMemo(() => TEMPLATES.filter((t) => t.kind === kind && !!pastWorkFor(t.id)), [kind]);
   const briefs = useMemo(
     () => Object.fromEntries(choices.map((t) => [t.id, applySeed(t.id, effectiveSeed)])),
     [choices, effectiveSeed]
