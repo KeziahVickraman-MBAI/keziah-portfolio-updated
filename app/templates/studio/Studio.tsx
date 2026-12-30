@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { buildDocument } from "../lib/assemble.ts";
-import { derive, contrast } from "../lib/brief.ts";
+import { derive, contrast, validateBrief, type DeckBrief } from "../lib/brief.ts";
 import { briefFor, newCustomId, themeOf, type CustomTemplate } from "../lib/custom.ts";
 import { brandColors, buildPalette, dominantColors, type Harmony, type Palette } from "../lib/palette.ts";
 import { RESEARCH_TEMPLATE, deckFromResearch, type Research, type ResearchEvent } from "../lib/research.ts";
@@ -15,6 +15,19 @@ import { deleteCustomTemplate, readCustomTemplates, saveCustomTemplate } from ".
 import styles from "./studio.module.css";
 
 type Step = Extract<ResearchEvent, { type: "step" }>;
+
+interface AiStatus {
+  available: boolean;
+  passcode: boolean;
+}
+const PASS_KEY = "templates:studio-pass";
+
+// A deck sent by the server is checked like any other brief before it is used.
+function modelDeck(v: unknown): DeckBrief | null {
+  if (!v) return null;
+  const r = validateBrief(v);
+  return r.ok && r.brief.kind === "deck" && r.brief.template === RESEARCH_TEMPLATE ? r.brief : null;
+}
 
 // Reads the research route's stream: one JSON object per line.
 async function readEvents(res: Response, onEvent: (e: ResearchEvent) => void): Promise<void> {
@@ -233,6 +246,28 @@ export function Studio() {
   const [savedId, setSavedId] = useState<string | null>(null);
   const [refresh, setRefresh] = useState(0);
   const [status, setStatus] = useState("");
+  const [ai, setAi] = useState<AiStatus>({ available: false, passcode: false });
+  const [useAi, setUseAi] = useState(true);
+  const [pass, setPass] = useState("");
+  const [aiDeck, setAiDeck] = useState<DeckBrief | null>(null);
+  const [writer, setWriter] = useState("");
+
+  // Ask the server once whether the AI option is set up.
+  useEffect(() => {
+    let live = true;
+    fetch("/api/generate")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: AiStatus | null) => {
+        if (!live || !data?.available) return;
+        setAi({ available: true, passcode: !!data.passcode });
+        setPass(localStorage.getItem(PASS_KEY) ?? "");
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  const withAi = ai.available && useAi;
 
   const generate = async (title?: string) => {
     if (!name.trim() && !website.trim()) return;
@@ -244,13 +279,26 @@ export function Studio() {
     try {
       const q = new URLSearchParams({ name: name.trim(), website: website.trim() });
       if (title) q.set("title", title);
-      const res = await fetch(`/api/research?${q}`);
+      const res = withAi
+        ? await fetch("/api/generate", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ name: name.trim(), website: website.trim(), title: title ?? "", passcode: pass }),
+          })
+        : await fetch(`/api/research?${q}`);
       if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? "The lookup did not work.");
+      if (withAi && ai.passcode) localStorage.setItem(PASS_KEY, pass);
       let result: Research | null = null;
+      let written: DeckBrief | null = null;
+      let by = "";
       let failure = "";
       await readEvents(res, (e) => {
         if (e.type === "step") setSteps((all) => [...all, e]);
-        else if (e.type === "result") result = e.research;
+        else if (e.type === "result") {
+          result = e.research;
+          written = modelDeck(e.deck);
+          by = written ? e.writer ?? "" : "";
+        }
         else failure = e.message;
       });
       if (failure) throw new Error(failure);
@@ -260,6 +308,8 @@ export function Studio() {
       const theme = normaliseHex(data.themeColor);
       const s = Array.from(new Set([...colours, ...(theme ? [theme] : [])]));
       setResearch(data);
+      setAiDeck(written);
+      setWriter(by);
       setSeeds(s);
       setOverrides({});
       setHarmony("brand");
@@ -278,7 +328,7 @@ export function Studio() {
 
   const generated = useMemo(() => buildPalette(seeds, harmony, research?.name || name), [seeds, harmony, research, name]);
   const palette: Palette = { ...generated, ...overrides };
-  const deck = useMemo(() => (research ? deckFromResearch(research) : null), [research]);
+  const deck = useMemo(() => aiDeck ?? (research ? deckFromResearch(research) : null), [aiDeck, research]);
 
   const custom: CustomTemplate | null = useMemo(() => {
     if (!research || !deck) return null;
@@ -346,12 +396,27 @@ export function Studio() {
             <input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="grab.com" maxLength={300} />
           </label>
           <button type="submit" className={styles.primary} disabled={state === "loading" || (!name.trim() && !website.trim())}>
-            {state === "loading" ? "Looking it up…" : "Generate"}
+            {state === "loading" ? (withAi ? "Researching…" : "Looking it up…") : "Generate"}
           </button>
         </form>
+        {ai.available && (
+          <div className={styles.aiRow}>
+            <label className={styles.check}>
+              <input type="checkbox" checked={useAi} onChange={(e) => setUseAi(e.target.checked)} /> Write the deck with Claude
+              <span className={styles.muted}> (searches the web; takes a minute or two)</span>
+            </label>
+            {useAi && ai.passcode && (
+              <label className={styles.passLabel}>
+                Passcode
+                <input type="password" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete="off" maxLength={200} />
+              </label>
+            )}
+          </div>
+        )}
         <p className={styles.hint}>
-          Reads the company&rsquo;s Wikipedia article, its Wikidata record and its website, then builds a deck from what it
-          finds. Each step is listed below with a link to the source.
+          Reads the company&rsquo;s Wikipedia article, its Wikidata record and its website
+          {withAi ? ", then Claude searches the web and writes the deck." : ", then builds a deck from what it finds."} Each step is
+          listed below with a link to the source.
         </p>
 
         {(steps.length > 0 || state === "loading") && (
@@ -505,8 +570,10 @@ export function Studio() {
               4. The deck
             </h2>
             <p className={styles.hint}>
-              {slideCount} slides, built from what was found. The wording is taken from the sources, not rewritten, and a
-              slide is left out when nothing was found for it. Edit any of it in the builder.
+              {aiDeck
+                ? `${slideCount} slides, written by Claude${writer ? ` (${writer})` : ""} from the lookup and its own web searches. Check the figures against the sources on the last slide before you present it.`
+                : `${slideCount} slides, built from what was found. The wording is taken from the sources, not rewritten, and a slide is left out when nothing was found for it.`}{" "}
+              Edit any of it in the builder.
             </p>
             {previewCustom && <RoughDeck custom={previewCustom} />}
           </section>

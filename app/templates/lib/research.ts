@@ -44,7 +44,8 @@ export interface Research {
 // One line of the lookup log the studio shows while it works.
 export type ResearchEvent =
   | { type: "step"; id: string; label: string; detail: string; url: string; found: boolean }
-  | { type: "result"; research: Research }
+  // deck: a deck written by a model, when one ran; the page validates it. writer: the model's id.
+  | { type: "result"; research: Research; deck?: unknown; writer?: string }
   | { type: "error"; message: string };
 
 // ---------------------------------------------------------------- Wikidata
