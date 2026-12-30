@@ -342,3 +342,9 @@
     flex-direction: column;
   }
 }
+
+.inlineLink {
+  color: var(--accent2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

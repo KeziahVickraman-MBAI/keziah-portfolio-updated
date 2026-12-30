@@ -4,6 +4,7 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import { buildDocument } from "../lib/assemble.ts";
 import { derive, type Brief } from "../lib/brief.ts";
 import type { TemplateEntry } from "../lib/types.ts";
+import type { Theme } from "../lib/theme.ts";
 import { buildZipFiles, zipFiles, type Upload } from "../lib/zip.ts";
 import { absoluteTemplateUrl, fetchBytes, loadSources, templateUrl } from "../sources";
 import type { Uploads } from "./Builder";
@@ -13,6 +14,7 @@ const noop = () => () => {};
 
 interface Props {
   template: TemplateEntry;
+  theme: Theme | null;
   brief: Brief;
   uploads: Uploads;
   prompt: string;
@@ -67,7 +69,7 @@ async function printDocument(html: string, name: string) {
   }
 }
 
-export function Outputs({ template, brief, uploads, prompt, edited, onPromptChange, onRegenerate }: Props) {
+export function Outputs({ template, theme, brief, uploads, prompt, edited, onPromptChange, onRegenerate }: Props) {
   const d = derive(brief);
   const isDeck = brief.kind === "deck";
   const [copied, setCopied] = useState(false);
@@ -114,7 +116,7 @@ export function Outputs({ template, brief, uploads, prompt, edited, onPromptChan
       for (const u of [uploads.logo, uploads.coverImage]) {
         if (u) ups.push({ path: u.path, bytes: new Uint8Array(await u.file.arrayBuffer()) });
       }
-      const files = buildZipFiles(brief, fetched, { claude, readme }, ups, prompt);
+      const files = buildZipFiles(brief, fetched, { claude, readme }, ups, prompt, theme);
       save(await zipFiles(files), `${d.slug}_vercel.zip`);
       setStatus(`Downloaded ${d.slug}_vercel.zip`);
     } catch {
@@ -133,6 +135,7 @@ export function Outputs({ template, brief, uploads, prompt, edited, onPromptChan
         baseUrl: absoluteTemplateUrl(template.id),
         images: { logo: uploads.logo?.url ?? null, coverImage: uploads.coverImage?.url ?? null },
         title: name,
+        theme,
       });
       html = html.replace(/<script\b[^>]*\bsrc=["'][^"']*deck\.js["'][^>]*>\s*<\/script>/gi, "");
       await printDocument(html, name);

@@ -20,6 +20,12 @@ export default function TemplatesPage() {
         Start a deck or report from a few links or a quick lookup, pick the style of one of my past projects, and download
         a project to finish in Claude Code.
       </p>
+      <div className={styles.cta}>
+        <Link href="/templates/studio" className={styles.ctaButton}>
+          Generate new template
+        </Link>
+        <span className={styles.ctaNote}>Type a company name to get its colour palette and a rough deck.</span>
+      </div>
 
       <Generator />
 

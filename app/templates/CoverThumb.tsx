@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { buildDocument } from "./lib/assemble.ts";
 import { defaultBrief, type Brief } from "./lib/brief.ts";
 import { getTemplate } from "./lib/registry.ts";
+import type { Theme } from "./lib/theme.ts";
 import { SlideFrame } from "./SlideFrame";
 import { absoluteTemplateUrl, useSources } from "./sources";
 
@@ -12,9 +13,10 @@ interface Props {
   className?: string;
   brief?: Brief; // defaults to the template's example
   logo?: string | null; // data: or blob: URL
+  theme?: Theme | null; // a studio palette
 }
 
-export function CoverThumb({ id, className, brief, logo }: Props) {
+export function CoverThumb({ id, className, brief, logo, theme }: Props) {
   const t = getTemplate(id);
   const { sources, error } = useSources(id);
 
@@ -26,11 +28,12 @@ export function CoverThumb({ id, className, brief, logo }: Props) {
         only: t.kind === "deck" ? 0 : "cover",
         baseUrl: absoluteTemplateUrl(id),
         images: logo ? { logo } : undefined,
+        theme,
       });
     } catch {
       return "";
     }
-  }, [sources, t, id, brief, logo]);
+  }, [sources, t, id, brief, logo, theme]);
 
   if (!t) return null;
   const isDeck = t.kind === "deck";

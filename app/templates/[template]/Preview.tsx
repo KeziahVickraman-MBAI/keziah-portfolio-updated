@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { buildDocument, type Sources } from "../lib/assemble.ts";
 import { derive, type Brief } from "../lib/brief.ts";
 import type { TemplateEntry } from "../lib/types.ts";
+import type { Theme } from "../lib/theme.ts";
 import { SlideFrame } from "../SlideFrame";
 import { absoluteTemplateUrl, useSources } from "../sources";
 import type { Uploads } from "./Builder";
@@ -145,16 +146,26 @@ function ReportPreview({ brief, sources, opts }: { brief: Brief; sources: Source
   );
 }
 
-type Opts = { baseUrl: string; images: { logo: string | null; coverImage: string | null } };
+type Opts = { baseUrl: string; images: { logo: string | null; coverImage: string | null }; theme: Theme | null };
 
-export function Preview({ template, brief, uploads }: { template: TemplateEntry; brief: Brief; uploads: Uploads }) {
+export function Preview({
+  template,
+  brief,
+  uploads,
+  theme,
+}: {
+  template: TemplateEntry;
+  brief: Brief;
+  uploads: Uploads;
+  theme: Theme | null;
+}) {
   const { sources, error } = useSources(template.id);
   const debounced = useDebounced(brief, 150);
   // Builder renders on the client only, so window is available here.
   const base = absoluteTemplateUrl(template.id);
   const opts = useMemo<Opts>(
-    () => ({ baseUrl: base, images: { logo: uploads.logo?.url ?? null, coverImage: uploads.coverImage?.url ?? null } }),
-    [base, uploads]
+    () => ({ baseUrl: base, images: { logo: uploads.logo?.url ?? null, coverImage: uploads.coverImage?.url ?? null }, theme }),
+    [base, uploads, theme]
   );
 
   return (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
-import { contrast, derive, LIMITS, type Brief, type Output } from "../lib/brief.ts";
+import { contrast, derive, inkFor, LIMITS, type Brief, type Output } from "../lib/brief.ts";
 import type { TemplateEntry } from "../lib/types.ts";
 import type { Update, Uploads } from "./Builder";
 import { OutlineEditor } from "./OutlineEditor";
@@ -9,6 +9,7 @@ import styles from "./builder.module.css";
 
 interface Props {
   template: TemplateEntry;
+  defaultAccent: string;
   brief: Brief;
   update: Update;
   uploads: Uploads;
@@ -162,11 +163,12 @@ function ImageInput({
   );
 }
 
-export function BriefForm({ template, brief, update, uploads, setUploads }: Props) {
+export function BriefForm({ template, defaultAccent, brief, update, uploads, setUploads }: Props) {
   const d = derive(brief);
   const isDeck = brief.kind === "deck";
-  const accent = brief.brand.accent ?? template.defaultAccent;
-  const lowContrast = contrast(accent, d.accentInk) < 4.5;
+  const accent = brief.brand.accent ?? defaultAccent;
+  const accentInk = inkFor(accent, template.ink);
+  const lowContrast = contrast(accent, accentInk) < 4.5;
   const pdfName = `${d.slug}_${isDeck ? "slides" : "report"}.pdf`;
   const toggleOutput = (o: Output, on: boolean) =>
     update((b) => {
@@ -298,7 +300,7 @@ export function BriefForm({ template, brief, update, uploads, setUploads }: Prop
             <input
               id="tp-accent"
               value={brief.brand.accent ?? ""}
-              placeholder={template.defaultAccent}
+              placeholder={defaultAccent}
               maxLength={7}
               className={styles.hexInput}
               onChange={(e) => {
@@ -318,7 +320,7 @@ export function BriefForm({ template, brief, update, uploads, setUploads }: Prop
           </div>
           {lowContrast && (
             <p className={styles.warn} role="status">
-              Text on this colour has a contrast of {contrast(accent, d.accentInk).toFixed(1)}:1, under the 4.5:1 needed for
+              Text on this colour has a contrast of {contrast(accent, accentInk).toFixed(1)}:1, under the 4.5:1 needed for
               easy reading.
             </p>
           )}

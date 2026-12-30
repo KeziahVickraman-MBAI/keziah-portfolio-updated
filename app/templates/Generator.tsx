@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { TEMPLATES } from "./lib/registry.ts";
 import type { TemplateKind } from "./lib/types.ts";
@@ -8,7 +9,8 @@ import { applySeed, clip, emptySeed, normaliseHex, type Seed, type SeedSource } 
 import { pastWorkFor } from "./lib/past-work.ts";
 import { searchWikipedia, wikipediaSummary, type WikiHit } from "./lib/wiki.ts";
 import { CoverThumb } from "./CoverThumb";
-import { readDraft, saveDraft, seedLogoKey } from "./drafts";
+import { readCustomTemplates, readDraft, saveDraft, seedLogoKey } from "./drafts";
+import { themeOf, type CustomTemplate } from "./lib/custom.ts";
 import styles from "./generator.module.css";
 
 type Tab = "links" | "lookup" | "skip";
@@ -159,6 +161,33 @@ export function Generator() {
   );
   // The cover previews follow the fields after a short pause, not on every key.
   const previewBriefs = useDebounced(briefs, 350);
+
+  const customs = useMemo<CustomTemplate[]>(() => (isClient && kind === "deck" ? readCustomTemplates() : []), [isClient, kind]);
+  const customBriefs = useMemo(
+    () =>
+      Object.fromEntries(
+        customs.map((c) => {
+          const b = applySeed(c.base, { ...effectiveSeed, company: effectiveSeed.company || c.company });
+          if (!effectiveSeed.accent) b.brand.accent = null; // the template's palette supplies it
+          return [c.id, b];
+        })
+      ),
+    [customs, effectiveSeed]
+  );
+  const previewCustomBriefs = useDebounced(customBriefs, 350);
+  const customThemes = useMemo(() => Object.fromEntries(customs.map((c) => [c.id, themeOf(c)])), [customs]);
+
+  const startCustom = (c: CustomTemplate) => {
+    if (readDraft(c.id) && !window.confirm("You have a saved draft on this template. Replace it with this new one?")) return;
+    saveDraft(c.id, customBriefs[c.id]);
+    try {
+      if (useLogo && logo) sessionStorage.setItem(seedLogoKey(c.base), logo);
+      else sessionStorage.removeItem(seedLogoKey(c.base));
+    } catch {
+      /* ignore */
+    }
+    router.push(`/templates/${c.base}?t=${c.id}`);
+  };
 
   const start = (id: string) => {
     if (readDraft(id) && !window.confirm("You have a saved draft on this template. Replace it with this new one?")) return;
@@ -393,7 +422,29 @@ export function Generator() {
                 </li>
               );
             })}
+            {customs.map((c) => (
+              <li key={c.id} className={styles.choice}>
+                <CoverThumb
+                  id={c.base}
+                  brief={previewCustomBriefs[c.id] ?? customBriefs[c.id]}
+                  logo={useLogo && logo ? logo : c.logo}
+                  theme={customThemes[c.id]}
+                  className={styles.thumb}
+                />
+                <div className={styles.choiceBody}>
+                  <span className={styles.choiceName}>{c.name}</span>
+                  <span className={styles.muted}>Made in the studio · {c.company}</span>
+                  <button type="button" className={styles.use} onClick={() => startCustom(c)}>
+                    Use this template
+                  </button>
+                </div>
+              </li>
+            ))}
           </ul>
+          <p className={styles.hint}>
+            Want one in a company&rsquo;s own colours? <Link href="/templates/studio" className={styles.inlineLink}>Generate a new template</Link>{" "}
+            in the studio.
+          </p>
           {isClient && <Drafts />}
         </li>
       </ol>

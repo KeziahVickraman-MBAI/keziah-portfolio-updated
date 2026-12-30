@@ -1,4 +1,5 @@
-import { derive, type Brief, type Derived } from "./brief.ts";
+import { derive, inkFor, type Brief, type Derived } from "./brief.ts";
+import type { Theme } from "./theme.ts";
 import { escapeHtml, fillTemplate, type Values } from "./fill.ts";
 
 // sources maps a path inside the template folder to its text,
@@ -17,6 +18,15 @@ export interface BuildOptions {
   images?: { logo?: string | null; coverImage?: string | null };
   // Document title; defaults to the brief's title.
   title?: string;
+  // A studio palette applied on top of the template's own colours.
+  theme?: Theme | null;
+}
+
+// The accent and its text colour, taking a studio theme into account.
+export function accentFor(brief: Brief, d: Derived, theme?: Theme | null): { accent: string; accentInk: string } {
+  if (!theme) return { accent: d.accent, accentInk: d.accentInk };
+  const accent = brief.brand.accent ?? theme.accent;
+  return { accent, accentInk: inkFor(accent, theme.ink) };
 }
 
 export function baseValues(brief: Brief, d: Derived, opts: BuildOptions = {}): Values {
@@ -41,8 +51,7 @@ export function baseValues(brief: Brief, d: Derived, opts: BuildOptions = {}): V
     footer: d.footer,
     logo,
     coverImage,
-    accent: d.accent,
-    accentInk: d.accentInk,
+    ...accentFor(brief, d, opts.theme),
     appendixRows: d.appendixRows,
     hasAppendix: d.appendixRows.length > 0,
   };
@@ -150,8 +159,10 @@ export function buildDocument(brief: Brief, sources: Sources, opts: BuildOptions
     brief.kind === "report"
       ? `@page{@bottom-left{content:"${cssString(d.footer)}"}}@page :first{@bottom-left{content:none}@bottom-right{content:none}}`
       : "";
-  const brand = `<style id="brand">:root{--accent:${d.accent};--accent-ink:${d.accentInk};}${footerCss}</style>`;
-  doc = doc.replace(/<\/head>/i, `${brand}</head>`);
+  const { accent, accentInk } = accentFor(brief, d, opts.theme);
+  const theme = opts.theme ? `<style id="theme">${opts.theme.css.replace(/</g, "")}</style>` : "";
+  const brand = `<style id="brand">:root{--accent:${accent};--accent-ink:${accentInk};}${footerCss}</style>`;
+  doc = doc.replace(/<\/head>/i, `${theme}${brand}</head>`);
 
   if (opts.baseUrl) {
     doc = doc.replace(/<head([^>]*)>/i, `<head$1><base href="${escapeHtml(opts.baseUrl)}">`);

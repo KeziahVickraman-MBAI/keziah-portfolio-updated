@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useSearchParams } from "next/navigation";
 import { defaultBrief, validateBrief, type Brief } from "../lib/brief.ts";
 import { buildKickoff } from "../lib/prompt.ts";
 import { getTemplate } from "../lib/registry.ts";
@@ -8,7 +10,8 @@ import { BriefForm } from "./BriefForm";
 import { SchemaEditor } from "./SchemaEditor";
 import { Preview } from "./Preview";
 import { Outputs } from "./Outputs";
-import { clearSeedLogo, logoPath, peekSeedLogo } from "../drafts";
+import { clearSeedLogo, dataUrlToFile, getCustomTemplate, logoPath, peekSeedLogo } from "../drafts";
+import { briefFor, themeOf, type CustomTemplate } from "../lib/custom.ts";
 import styles from "./builder.module.css";
 
 export interface UploadedImage {
@@ -21,9 +24,9 @@ export type Update = (fn: (draft: Brief) => void) => void;
 
 const storageKey = (id: string) => `templates:brief:v2:${id}`;
 
-function loadDraft(id: string): Brief | null {
+function loadDraft(draftId: string): Brief | null {
   try {
-    const raw = localStorage.getItem(storageKey(id));
+    const raw = localStorage.getItem(storageKey(draftId));
     if (!raw) return null;
     const r = validateBrief(JSON.parse(raw));
     if (!r.ok) return null;
@@ -41,15 +44,34 @@ const noop = () => () => {};
 // The draft lives in localStorage, so the builder renders on the client only.
 export function Builder({ id }: { id: string }) {
   const isClient = useSyncExternalStore(noop, () => true, () => false);
-  if (!isClient) return <p className={styles.hint}>Loading the builder</p>;
-  return <BuilderInner id={id} />;
+  const loading = <p className={styles.hint}>Loading the builder</p>;
+  if (!isClient) return loading;
+  return (
+    <Suspense fallback={loading}>
+      <WithParams id={id} />
+    </Suspense>
+  );
 }
 
-function BuilderInner({ id }: { id: string }) {
+// A template saved in the studio opens as /templates/<base>?t=<custom id>.
+// useSearchParams, not window.location: on client navigation the URL updates after render.
+function WithParams({ id }: { id: string }) {
+  const t = useSearchParams().get("t");
+  return <BuilderInner key={t ?? ""} id={id} customId={t} />;
+}
+
+function BuilderInner({ id, customId }: { id: string; customId: string | null }) {
   const template = getTemplate(id)!;
+  const [custom] = useState<CustomTemplate | null>(() => {
+    const c = customId ? getCustomTemplate(customId) : null;
+    return c && c.base === id ? c : null;
+  });
+  const draftId = custom?.id ?? id;
+  const theme = useMemo(() => (custom ? themeOf(custom) : null), [custom]);
+  const fresh = useCallback(() => (custom ? briefFor(custom) : defaultBrief(id)), [custom, id]);
   const [initial] = useState(() => {
-    const b = loadDraft(id) ?? defaultBrief(id);
-    const file = peekSeedLogo(id);
+    const b = loadDraft(draftId) ?? fresh();
+    const file = peekSeedLogo(id) ?? (custom?.logo ? dataUrlToFile(custom.logo) : null);
     let ups: Uploads = {};
     if (file) {
       const path = logoPath(file);
@@ -68,13 +90,13 @@ function BuilderInner({ id }: { id: string }) {
   useEffect(() => {
     const t = setTimeout(() => {
       try {
-        localStorage.setItem(storageKey(id), JSON.stringify(brief));
+        localStorage.setItem(storageKey(draftId), JSON.stringify(brief));
       } catch {
         /* storage full or blocked */
       }
     }, 400);
     return () => clearTimeout(t);
-  }, [brief, id]);
+  }, [brief, draftId]);
 
   // Revoke object URLs when they are replaced. (Not on unmount: React's development
   // mode mounts twice, and the browser frees them when the page closes.)
@@ -97,9 +119,15 @@ function BuilderInner({ id }: { id: string }) {
 
   const reset = () => {
     if (!window.confirm("Reset the form to the example? Your changes on this template will be lost.")) return;
-    localStorage.removeItem(storageKey(id));
-    setBrief(defaultBrief(id));
-    setUploads({});
+    localStorage.removeItem(storageKey(draftId));
+    const b = fresh();
+    const file = custom?.logo ? dataUrlToFile(custom.logo) : null;
+    if (file) {
+      const path = logoPath(file);
+      b.brand.logo = path;
+      setUploads({ logo: { file, url: URL.createObjectURL(file), path } });
+    } else setUploads({});
+    setBrief(b);
     setPromptOverride(null);
   };
 
@@ -112,6 +140,17 @@ function BuilderInner({ id }: { id: string }) {
       </a>
       <div className={styles.left}>
         <h2 className="sr-only">Edit the brief</h2>
+        {custom && (
+          <p className={styles.customNote}>
+            <span className={styles.customDots} aria-hidden="true">
+              {[custom.palette.primary, custom.palette.secondary, custom.palette.tertiary].map((h) => (
+                <span key={h} style={{ background: h }} />
+              ))}
+            </span>
+            Your template: <strong>{custom.name}</strong> ·{" "}
+            <Link href="/templates/studio">Studio</Link>
+          </p>
+        )}
         <div className={styles.modeBar}>
           <div className={styles.toggle} role="group" aria-label="Edit with">
             <button type="button" aria-pressed={mode === "form"} onClick={() => setMode("form")}>
@@ -126,14 +165,22 @@ function BuilderInner({ id }: { id: string }) {
           </button>
         </div>
         {mode === "form" ? (
-          <BriefForm template={template} brief={brief} update={update} uploads={uploads} setUploads={setUploads} />
+          <BriefForm
+            template={template}
+            defaultAccent={theme?.accent ?? template.defaultAccent}
+            brief={brief}
+            update={update}
+            uploads={uploads}
+            setUploads={setUploads}
+          />
         ) : (
           <SchemaEditor brief={brief} onValid={replace} />
         )}
       </div>
       <div className={styles.right}>
-        <Preview template={template} brief={brief} uploads={uploads} />
+        <Preview template={template} brief={brief} uploads={uploads} theme={theme} />
         <Outputs
+          theme={theme}
           template={template}
           brief={brief}
           uploads={uploads}

@@ -1,5 +1,6 @@
 import { buildDocument, type Sources } from "./assemble.ts";
 import { derive, type Brief } from "./brief.ts";
+import type { Theme } from "./theme.ts";
 
 export interface Upload {
   path: string; // e.g. "assets/logo.png"
@@ -15,7 +16,8 @@ export function buildZipFiles(
   fetched: Record<string, Uint8Array>,
   shared: { claude: string; readme: string },
   uploads: Upload[],
-  kickoff: string
+  kickoff: string,
+  theme?: Theme | null
 ): Record<string, Uint8Array> {
   const d = derive(brief);
   const sources: Sources = {};
@@ -38,7 +40,7 @@ export function buildZipFiles(
       coverImage: uploads.find((u) => u.path.startsWith("assets/cover")) ? brief.brand.coverImage : null,
     },
   };
-  files[root + "index.html"] = enc.encode(buildDocument(forZip, sources));
+  files[root + "index.html"] = enc.encode(buildDocument(forZip, sources, { theme }));
   files[root + "brief.json"] = enc.encode(JSON.stringify(forZip, null, 2) + "\n");
   files[root + "KICKOFF.md"] = enc.encode(kickoff);
   files[root + "CLAUDE.md"] = enc.encode(shared.claude);

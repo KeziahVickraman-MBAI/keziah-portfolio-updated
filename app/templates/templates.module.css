@@ -25,6 +25,34 @@
   max-width: 640px;
 }
 
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+}
+.ctaButton {
+  font-size: 14px;
+  padding: 11px 20px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--bg);
+  text-decoration: none;
+  border: 1px solid var(--accent);
+}
+.ctaButton:hover {
+  filter: brightness(1.08);
+}
+.ctaButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.ctaNote {
+  font-size: 13px;
+  color: var(--subtle);
+}
+
 .group {
   margin-top: 48px;
 }
