@@ -2,27 +2,35 @@
 
 import { useMemo } from "react";
 import { buildDocument } from "./lib/assemble.ts";
-import { defaultBrief } from "./lib/brief.ts";
+import { defaultBrief, type Brief } from "./lib/brief.ts";
 import { getTemplate } from "./lib/registry.ts";
 import { SlideFrame } from "./SlideFrame";
 import { absoluteTemplateUrl, useSources } from "./sources";
 
-export function CoverThumb({ id, className }: { id: string; className?: string }) {
+interface Props {
+  id: string;
+  className?: string;
+  brief?: Brief; // defaults to the template's example
+  logo?: string | null; // data: or blob: URL
+}
+
+export function CoverThumb({ id, className, brief, logo }: Props) {
   const t = getTemplate(id);
   const { sources, error } = useSources(id);
 
   const doc = useMemo(() => {
     if (!sources || !t) return "";
     try {
-      return buildDocument(defaultBrief(id), sources, {
+      return buildDocument(brief ?? defaultBrief(id), sources, {
         preview: true,
         only: t.kind === "deck" ? 0 : "cover",
         baseUrl: absoluteTemplateUrl(id),
+        images: logo ? { logo } : undefined,
       });
     } catch {
       return "";
     }
-  }, [sources, t, id]);
+  }, [sources, t, id, brief, logo]);
 
   if (!t) return null;
   const isDeck = t.kind === "deck";

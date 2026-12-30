@@ -8,6 +8,7 @@ import { BriefForm } from "./BriefForm";
 import { SchemaEditor } from "./SchemaEditor";
 import { Preview } from "./Preview";
 import { Outputs } from "./Outputs";
+import { clearSeedLogo, logoPath, peekSeedLogo } from "../drafts";
 import styles from "./builder.module.css";
 
 export interface UploadedImage {
@@ -46,9 +47,21 @@ export function Builder({ id }: { id: string }) {
 
 function BuilderInner({ id }: { id: string }) {
   const template = getTemplate(id)!;
-  const [brief, setBrief] = useState<Brief>(() => loadDraft(id) ?? defaultBrief(id));
+  const [initial] = useState(() => {
+    const b = loadDraft(id) ?? defaultBrief(id);
+    const file = peekSeedLogo(id);
+    let ups: Uploads = {};
+    if (file) {
+      const path = logoPath(file);
+      ups = { logo: { file, url: URL.createObjectURL(file), path } };
+      b.brand.logo = path;
+    }
+    return { brief: b, uploads: ups };
+  });
+  const [brief, setBrief] = useState<Brief>(initial.brief);
   const [mode, setMode] = useState<"form" | "schema">("form");
-  const [uploads, setUploads] = useState<Uploads>({});
+  const [uploads, setUploads] = useState<Uploads>(initial.uploads);
+  useEffect(() => clearSeedLogo(id), [id]);
   const [promptOverride, setPromptOverride] = useState<string | null>(null);
 
   // Save, debounced.
@@ -63,14 +76,14 @@ function BuilderInner({ id }: { id: string }) {
     return () => clearTimeout(t);
   }, [brief, id]);
 
-  // Revoke object URLs when they are replaced or the page closes.
+  // Revoke object URLs when they are replaced. (Not on unmount: React's development
+  // mode mounts twice, and the browser frees them when the page closes.)
   const urls = useRef<string[]>([]);
   useEffect(() => {
     const now = [uploads.logo?.url, uploads.coverImage?.url].filter(Boolean) as string[];
     urls.current.filter((u) => !now.includes(u)).forEach((u) => URL.revokeObjectURL(u));
     urls.current = now;
   }, [uploads]);
-  useEffect(() => () => urls.current.forEach((u) => URL.revokeObjectURL(u)), []);
 
   const update: Update = useCallback((fn) => {
     setBrief((prev) => {
