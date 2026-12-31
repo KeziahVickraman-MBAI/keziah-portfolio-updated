@@ -90,10 +90,11 @@ const MAPPERS: Record<string, Mapper> = {
 
 // Looks change the type, the corners and the cover of the brand deck.
 export type Look = "clean" | "bold" | "editorial";
-export const LOOKS: { id: Look; name: string; note: string }[] = [
-  { id: "clean", name: "Clean", note: "White cover, round shapes, sans-serif titles" },
-  { id: "bold", name: "Bold", note: "Cover in the brand colour, square corners, capitals" },
-  { id: "editorial", name: "Editorial", note: "Tinted cover, serif titles, fine corners" },
+// report: what the same look means for the report, each one a spin-off of one of my report styles.
+export const LOOKS: { id: Look; name: string; note: string; report: string }[] = [
+  { id: "clean", name: "Clean", note: "White cover, round shapes, sans-serif titles", report: "After my Notebook report: dark cover with the key figures, ruled contents, boxed tables" },
+  { id: "bold", name: "Bold", note: "Cover in the brand colour, square corners, capitals", report: "After my Tidepool report: outlined cards with solid shadows, pill tags, handwritten notes" },
+  { id: "editorial", name: "Editorial", note: "Tinted cover, serif titles, fine corners", report: "After my Teahouse report: centred serif cover, spaced capitals, fine rules" },
 ];
 
 function lookVars(look: Look, p: Palette): Record<string, string> {
@@ -129,17 +130,19 @@ function lookVars(look: Look, p: Palette): Record<string, string> {
 // Decks a studio template can be based on.
 export const THEMEABLE = Object.keys(MAPPERS);
 
-// The brand report is the brand deck as a report: same variables, same looks.
-const BRAND = ["brand-deck", "brand-report"];
+
 
 export interface Theme {
   css: string; // :root{…} overrides, placed before the brand colour
   accent: string; // default accent when the brief has none
   ink: string; // dark text used when the accent needs dark text
+  look?: Look; // set as data-look on the document; the brand report styles itself by it
 }
 
 export function themeVars(base: string, p: Palette, look: Look = "clean"): Record<string, string> {
-  if (BRAND.includes(base)) return { ...MAPPERS["brand-deck"](p), ...lookVars(look, p) };
+  // The deck's looks are variables; the report's are whole designs, chosen in its stylesheet by data-look.
+  if (base === "brand-deck") return { ...MAPPERS[base](p), ...lookVars(look, p) };
+  if (base === "brand-report") return MAPPERS["brand-deck"](p);
   const m = MAPPERS[base];
   return m ? m(p) : {};
 }
@@ -149,7 +152,7 @@ export function buildTheme(base: string, p: Palette, look: Look = "clean"): Them
   const css = `:root{${Object.entries(vars)
     .map(([k, v]) => `${k}:${v};`)
     .join("")}}`;
-  return { css, accent: p.primary, ink: p.ink };
+  return { css, accent: p.primary, ink: p.ink, ...(base === "brand-report" ? { look } : {}) };
 }
 
 export function themeAccentInk(t: Theme): string {

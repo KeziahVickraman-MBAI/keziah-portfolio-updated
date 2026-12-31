@@ -5,7 +5,7 @@ export const brandReport: TemplateEntry = {
   name: "Brand",
   kind: "report",
   basedOn: "the template studio: the report version of the brand deck, with the same colours, logo and content",
-  description: "A plain A4 report with no artwork of its own. Each part of the deck becomes a section with facts, figures, a timeline, cards, tables and lists.",
+  description: "An A4 report in the company's colours, in three looks that each borrow from one of my reports. Each part of the deck becomes a section with facts, figures, a timeline, cards, tables and lists.",
   // The same ids as the brand deck, so a slide becomes a block of the same type.
   layouts: [
     { id: "facts", label: "Text and facts" },
@@ -18,6 +18,10 @@ export const brandReport: TemplateEntry = {
   defaultAccent: "#2456D6",
   ink: "#111827",
   files: [
+    "fonts/caveat-latin-700-normal.woff2",
+    "fonts/eb-garamond-latin-400-italic.woff2",
+    "fonts/eb-garamond-latin-400-normal.woff2",
+    "fonts/eb-garamond-latin-500-normal.woff2",
     "fonts/figtree-latin-400-normal.woff2",
     "fonts/figtree-latin-600-normal.woff2",
     "fonts/figtree-latin-800-normal.woff2",

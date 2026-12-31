@@ -236,7 +236,7 @@ test("a deck becomes a report that says the same things", () => {
   assert.equal(report.cover.title, deck.cover.title);
 
   const html = buildDocument(report, sourcesOf(REPORT_TEMPLATE), { theme: buildTheme(REPORT_TEMPLATE, buildPalette(["#00B14F"], "brand", "x"), "bold") });
-  for (const want of ["US$2.36B", "Anthony Tan", "Acme Pay", "2018", "Source: Wikipedia", "Acme &lt;b&gt;", "--cover-bg:", 'class="refs"', "en.wikipedia.org/wiki/Acme"])
+  for (const want of ["US$2.36B", "Anthony Tan", "Acme Pay", "2018", "Source: Wikipedia", "Acme &lt;b&gt;", "--bg:", 'data-look="bold"', 'class="cover-stats"', 'class="refs"', "en.wikipedia.org/wiki/Acme"])
     assert.ok(html.includes(want), want);
   for (const not of ["Acme <b>", "Nothing in this part yet", "No references listed", "Replace this text", "Author, A. A.", "goes here"])
     assert.ok(!html.includes(not), not);
@@ -291,7 +291,8 @@ test("a saved deck opens as a report with the same palette and look", () => {
   assert.equal(r.template, REPORT_TEMPLATE);
   assert.equal(r.brand.logo, "assets/logo.png");
   assert.equal(r.sections[0].blocks[0].content?.items[0].label, "Founded");
-  assert.match(reportThemeOf(c).css, /--font-display:Fraunces/);
+  assert.equal(reportThemeOf(c).look, "editorial");
+  assert.match(buildDocument(r, sourcesOf(REPORT_TEMPLATE), { theme: reportThemeOf(c) }), /<html[^>]* data-look="editorial"/);
   // An edited deck wins over the saved one.
   const edited = structuredClone(c.brief!);
   edited.sections[0].title = "Edited";

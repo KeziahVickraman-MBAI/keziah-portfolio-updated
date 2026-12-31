@@ -1,15 +1,27 @@
 <section class="sheet sheet--cover">
-  <span class="shape s1" aria-hidden="true"></span><span class="shape s2" aria-hidden="true"></span><span class="shape s3" aria-hidden="true"></span>
-  {{#if logo}}<img class="logo" src="{{logo}}" alt="">{{/if}}
-  <div class="cover-text">
-    {{#if eyebrow}}<p class="eyebrow">{{#if course}}{{course}} · {{/if}}{{eyebrow}}</p>{{/if}}
-    <h1 class="display">{{titleBefore}}{{#if titleEm}}<em>{{titleEm}}</em>{{/if}}{{titleAfter}}</h1>
+  <div class="cover-top">
+    <div class="deco" aria-hidden="true"><i></i><i></i><i></i></div>
+    {{#if logo}}<img class="logo" src="{{logo}}" alt="">{{/if}}
+    <p class="tag">{{#if course}}<i>{{course}}</i>{{/if}}{{#if eyebrow}}<span>{{eyebrow}}</span>{{/if}}</p>
+    <h1 class="display">{{titleBefore}}{{#if titleEm}}<em>{{titleEm}}</em>{{/if}}{{titleAfter}}<b class="dot" aria-hidden="true">.</b></h1>
     {{#if subtitle}}<p class="sub">{{subtitle}}</p>{{/if}}
-    <dl class="meta">
-      {{#if membersLine}}<div>{{#if group}}<dt>{{group}}</dt>{{/if}}<dd>{{membersLine}}</dd></div>{{/if}}
-      {{#if submittedTo}}<div><dt>Submitted to</dt><dd>{{submittedTo}}</dd></div>{{/if}}
-      {{#if date}}<div><dt>Date</dt><dd>{{date}}</dd></div>{{/if}}
-      {{#if wordLimit}}<div><dt>Word limit</dt><dd>{{wordLimit}} words</dd></div>{{/if}}
-    </dl>
+    <span class="rule" aria-hidden="true"></span>
+    {{#if coverStats}}<div class="cover-stats">{{#each coverStats}}<div><b>{{label}}</b><span>{{title}}</span></div>{{/each}}</div>{{/if}}
+  </div>
+  <div class="edge" aria-hidden="true"></div>
+  <div class="cover-low">
+    <div class="low-card">
+      <dl class="who">
+        {{#if membersLine}}<div><dt>{{#if group}}{{group}}{{/if}}{{#if noGroup}}Prepared by{{/if}}</dt><dd>{{membersLine}}</dd></div>{{/if}}
+        {{#if submittedTo}}<div><dt>Submitted to</dt><dd>{{submittedTo}}</dd></div>{{/if}}
+        {{#if company}}<div><dt>Subject</dt><dd>{{company}}</dd></div>{{/if}}
+        {{#if date}}<div><dt>Date</dt><dd>{{date}}</dd></div>{{/if}}
+        {{#if wordLimit}}<div><dt>Word limit</dt><dd>{{wordLimit}} words</dd></div>{{/if}}
+      </dl>
+      <div class="mini">
+        <p class="mini-h">{{contentsHeading}}</p>
+        <ol>{{#each contentsRows}}<li><b>{{num}}</b><span>{{title}}</span></li>{{/each}}</ol>
+      </div>
+    </div>
   </div>
 </section>

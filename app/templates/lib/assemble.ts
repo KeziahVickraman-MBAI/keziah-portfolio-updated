@@ -74,6 +74,9 @@ export function baseValues(brief: Brief, d: Derived, opts: BuildOptions = {}): V
     contentsRows: d.contentsRows,
     references: brief.references,
     referenceList: brief.referenceList,
+    noGroup: !brief.people.group.trim(),
+    // The first key figures in the report, for a cover that shows them.
+    coverStats: (brief.sections.flatMap((s) => s.blocks).find((b) => b.type === "stats" && b.content?.items.length)?.content?.items ?? []).slice(0, 3),
     noReferenceList: brief.referenceList.length === 0,
     wordLimit: brief.wordLimit ?? "",
     citationStyle: brief.citationStyle,
@@ -182,6 +185,8 @@ export function buildDocument(brief: Brief, sources: Sources, opts: BuildOptions
   const theme = opts.theme ? `<style id="theme">${opts.theme.css.replace(/</g, "")}</style>` : "";
   const brand = `<style id="brand">:root{--accent:${accent};--accent-ink:${accentInk};}${footerCss}</style>`;
   doc = doc.replace(/<\/head>/i, `${theme}${brand}</head>`);
+
+  if (opts.theme?.look) doc = doc.replace(/<html([^>]*)>/i, `<html$1 data-look="${escapeHtml(opts.theme.look)}">`);
 
   if (opts.baseUrl) {
     doc = doc.replace(/<head([^>]*)>/i, `<head$1><base href="${escapeHtml(opts.baseUrl)}">`);

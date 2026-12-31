@@ -38,6 +38,10 @@ export function reportFromDeck(deck: DeckBrief): ReportBrief {
   });
   if (!sections.length) sections.push({ title: deck.cover.title || "Overview", note: "", subsections: [], blocks: [{ type: types[0], caption: "" }] });
 
+  // The line under "Contents" is dropped when the cover or a section already says it.
+  const said = [deck.cover.subtitle, ...sections.map((s) => s.note)].map((t) => t.trim().toLowerCase());
+  const repeated = (t: string) => said.includes(t.trim().toLowerCase());
+
   return {
     schemaVersion: 2,
     kind: "report",
@@ -50,7 +54,7 @@ export function reportFromDeck(deck: DeckBrief): ReportBrief {
     appendix: { include: deck.appendix.include, items: [...deck.appendix.items] },
     brand: { ...deck.brand },
     build: { ...deck.build, outputs: deck.build.outputs.filter((o) => o === "web" || o === "pdf") },
-    contents: { heading: deck.agenda.heading || "Contents", tagline: deck.agenda.tagline },
+    contents: { heading: deck.agenda.heading || "Contents", tagline: repeated(deck.agenda.tagline) ? "" : deck.agenda.tagline },
     sections,
     references: referenceList.length > 0,
     referenceList,

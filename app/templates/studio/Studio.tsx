@@ -589,6 +589,7 @@ export function Studio() {
                   <input type="radio" name="st-look" value={l.id} checked={look === l.id} onChange={() => setLook(l.id)} />
                   <span className={styles.styleName}>{l.name}</span>
                   <span className={styles.muted}>{l.note}</span>
+                  <span className={styles.muted}>Report: {l.report}</span>
                 </label>
               ))}
             </div>
