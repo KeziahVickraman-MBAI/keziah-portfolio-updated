@@ -303,3 +303,18 @@ test("a saved deck opens as a report with the same palette and look", () => {
   for (const look of ["clean", "bold", "editorial"] as const)
     for (const k of Object.keys(themeVars(REPORT_TEMPLATE, pal, look))) assert.ok(root.includes(`${k}:`), k);
 });
+
+test("the brand deck takes its look from the theme, once", () => {
+  const pal = buildPalette(["#00B14F"], "brand", "Acme");
+  const src = sourcesOf("brand-deck");
+  const deck = deckFromResearch(research());
+  // Without a theme the shell's default look applies.
+  assert.match(buildDocument(deck, src), /<html[^>]* data-look="clean"/);
+  for (const look of ["clean", "bold", "editorial"] as const) {
+    const doc = buildDocument(deck, src, { theme: buildTheme("brand-deck", pal, look) });
+    assert.equal(doc.match(/<html[^>]*>/)![0].match(/data-look=/g)!.length, 1);
+    assert.match(doc, new RegExp(`<html[^>]* data-look="${look}"`));
+    // Every look has its own rules in the stylesheet.
+    assert.ok(src["styles.css"].includes(`[data-look="${look}"] .slide--cover`), look);
+  }
+});

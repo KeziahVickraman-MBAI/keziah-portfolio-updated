@@ -186,7 +186,13 @@ export function buildDocument(brief: Brief, sources: Sources, opts: BuildOptions
   const brand = `<style id="brand">:root{--accent:${accent};--accent-ink:${accentInk};}${footerCss}</style>`;
   doc = doc.replace(/<\/head>/i, `${theme}${brand}</head>`);
 
-  if (opts.theme?.look) doc = doc.replace(/<html([^>]*)>/i, `<html$1 data-look="${escapeHtml(opts.theme.look)}">`);
+  if (opts.theme?.look) {
+    // A shell may carry a default look; the theme's look replaces it.
+    const look = escapeHtml(opts.theme.look);
+    doc = /<html[^>]*\sdata-look="/i.test(doc)
+      ? doc.replace(/(<html[^>]*\sdata-look=")[^"]*"/i, `$1${look}"`)
+      : doc.replace(/<html([^>]*)>/i, `<html$1 data-look="${look}">`);
+  }
 
   if (opts.baseUrl) {
     doc = doc.replace(/<head([^>]*)>/i, `<head$1><base href="${escapeHtml(opts.baseUrl)}">`);

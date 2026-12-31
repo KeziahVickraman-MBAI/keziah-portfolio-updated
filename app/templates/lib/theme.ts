@@ -88,44 +88,14 @@ const MAPPERS: Record<string, Mapper> = {
   }),
 };
 
-// Looks change the type, the corners and the cover of the brand deck.
+// Each look is a whole design for the brand deck and its report, a spin-off of one of my earlier styles.
 export type Look = "clean" | "bold" | "editorial";
 // report: what the same look means for the report, each one a spin-off of one of my report styles.
 export const LOOKS: { id: Look; name: string; note: string; report: string }[] = [
-  { id: "clean", name: "Clean", note: "White cover, round shapes, sans-serif titles", report: "After my Notebook report: dark cover with the key figures, ruled contents, boxed tables" },
-  { id: "bold", name: "Bold", note: "Cover in the brand colour, square corners, capitals", report: "After my Tidepool report: outlined cards with solid shadows, pill tags, handwritten notes" },
-  { id: "editorial", name: "Editorial", note: "Tinted cover, serif titles, fine corners", report: "After my Teahouse report: centred serif cover, spaced capitals, fine rules" },
+  { id: "clean", name: "Clean", note: "After my Ember deck: cover in the brand colour, light serif titles, split dividers", report: "After my Notebook report: dark cover with the key figures, ruled contents, boxed tables" },
+  { id: "bold", name: "Bold", note: "After my Tidepool deck: outlined cards with solid shadows, a wave band, handwritten notes", report: "After my Tidepool report: outlined cards with solid shadows, pill tags, handwritten notes" },
+  { id: "editorial", name: "Editorial", note: "After my Teahouse deck: centred spaced capitals, fine rules, cream panels", report: "After my Teahouse report: centred serif cover, spaced capitals, fine rules" },
 ];
-
-function lookVars(look: Look, p: Palette): Record<string, string> {
-  if (look === "bold") {
-    const on = inkFor(p.primary, p.ink);
-    return {
-      "--cover-bg": p.primary,
-      "--cover-ink": on,
-      "--cover-muted": on,
-      "--cover-eyebrow": on,
-      "--shape-1": p.ink,
-      "--shape-2": p.tertiary,
-      "--shape-3": p.paper,
-      "--radius": "0px",
-      "--shape-radius": "0px",
-      "--display-case": "uppercase",
-      "--display-spacing": "0em",
-    };
-  }
-  if (look === "editorial") {
-    return {
-      "--cover-bg": p.surface,
-      "--cover-eyebrow": deepen(p.primary, p.surface, 4.5),
-      "--cover-muted": deepen(p.muted, p.surface, 4.5),
-      "--radius": "3px",
-      "--font-display": 'Fraunces, Georgia, "Times New Roman", serif',
-      "--display-spacing": "-.01em",
-    };
-  }
-  return {};
-}
 
 // Decks a studio template can be based on.
 export const THEMEABLE = Object.keys(MAPPERS);
@@ -136,12 +106,12 @@ export interface Theme {
   css: string; // :root{…} overrides, placed before the brand colour
   accent: string; // default accent when the brief has none
   ink: string; // dark text used when the accent needs dark text
-  look?: Look; // set as data-look on the document; the brand report styles itself by it
+  look?: Look; // set as data-look on the document; the brand deck and report style themselves by it
 }
 
 export function themeVars(base: string, p: Palette, look: Look = "clean"): Record<string, string> {
-  // The deck's looks are variables; the report's are whole designs, chosen in its stylesheet by data-look.
-  if (base === "brand-deck") return { ...MAPPERS[base](p), ...lookVars(look, p) };
+  // A look is a whole design, chosen in the stylesheet by data-look, so the variables are the same for all three.
+  void look;
   if (base === "brand-report") return MAPPERS["brand-deck"](p);
   const m = MAPPERS[base];
   return m ? m(p) : {};
@@ -152,7 +122,7 @@ export function buildTheme(base: string, p: Palette, look: Look = "clean"): Them
   const css = `:root{${Object.entries(vars)
     .map(([k, v]) => `${k}:${v};`)
     .join("")}}`;
-  return { css, accent: p.primary, ink: p.ink, ...(base === "brand-report" ? { look } : {}) };
+  return { css, accent: p.primary, ink: p.ink, ...(base === "brand-deck" || base === "brand-report" ? { look } : {}) };
 }
 
 export function themeAccentInk(t: Theme): string {

@@ -1,5 +1,5 @@
 <section class="slide slide--content slide--cards" data-type="cards">
-  <div class="top"><i>{{sectionNum}}</i><span class="t">{{sectionTitle}}</span>{{#if logo}}<img class="mark" src="{{logo}}" alt="">{{/if}}</div>
+  <div class="top"><i>{{sectionNum}}</i><span class="t">{{sectionTitle}}</span>{{#if sectionNote}}<span class="n">{{sectionNote}}</span>{{/if}}{{#if logo}}<img class="mark" src="{{logo}}" alt="">{{/if}}</div>
   <h2 class="headline">{{headline}}</h2>
   <div class="body">
     {{#if items}}<div class="cards" data-n="{{itemCount}}">{{#each items}}<div class="card">{{#if label}}<div class="lbl">{{label}}</div>{{/if}}<h3>{{title}}</h3>{{#if text}}<p class="clamp">{{text}}</p>{{/if}}</div>{{/each}}</div>{{/if}}

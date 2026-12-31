@@ -4,7 +4,7 @@
   {{#if agendaTagline}}<p class="tagline">{{agendaTagline}}</p>{{/if}}
   <ol class="agenda">
     {{#each agendaRows}}<li><span class="num">{{num}}</span><b>{{title}}</b><span class="rg">{{range}}</span>{{#if note}}<span class="an">{{note}}</span>{{/if}}</li>
-    {{/each}}{{#if hasAppendix}}<li><span class="num">A</span><b>Appendix</b><span class="rg">{{appendixPage}}</span><span class="an">Supporting material</span></li>{{/if}}
+    {{/each}}{{#if hasAppendix}}<li class="extra"><span class="num">A</span><b>Appendix</b><span class="rg">{{appendixPage}}</span><span class="an">Supporting material</span></li>{{/if}}
   </ol>
   <div class="foot"><span>{{footer}}</span><span>{{page}} / {{totalPages}}</span></div>
 </section>

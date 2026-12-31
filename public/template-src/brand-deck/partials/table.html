@@ -1,8 +1,8 @@
 <section class="slide slide--content slide--table" data-type="table">
-  <div class="top"><i>{{sectionNum}}</i><span class="t">{{sectionTitle}}</span>{{#if logo}}<img class="mark" src="{{logo}}" alt="">{{/if}}</div>
+  <div class="top"><i>{{sectionNum}}</i><span class="t">{{sectionTitle}}</span>{{#if sectionNote}}<span class="n">{{sectionNote}}</span>{{/if}}{{#if logo}}<img class="mark" src="{{logo}}" alt="">{{/if}}</div>
   <h2 class="headline">{{headline}}</h2>
   <div class="body">
-    {{#if rows}}<table class="tbl">{{#if columns}}<thead><tr>{{#each columns}}<th>{{this}}</th>{{/each}}</tr></thead>{{/if}}<tbody>{{#each rows}}<tr><th>{{head}}</th>{{#each cells}}<td>{{this}}</td>{{/each}}</tr>{{/each}}</tbody></table>{{/if}}
+    {{#if rows}}<div class="tbl-box"><table class="tbl">{{#if columns}}<thead><tr>{{#each columns}}<th>{{this}}</th>{{/each}}</tr></thead>{{/if}}<tbody>{{#each rows}}<tr><th>{{head}}</th>{{#each cells}}<td>{{this}}</td>{{/each}}</tr>{{/each}}</tbody></table></div>{{/if}}
     {{#if noContent}}<div class="empty">Nothing on this slide yet.<br>Add its content in brief.json, or ask Claude Code to fill it from your sources.</div>{{/if}}
     {{#if source}}<p class="src">{{source}}</p>{{/if}}
   </div>

@@ -73,6 +73,8 @@ Content. A deck slide or a report block may carry `content` in `brief.json`. The
 
 `brand-report` is the report version of `brand-deck`. It uses the same layout ids and the same CSS variable names, so a slide becomes a block of the same type (`app/templates/lib/report-from-deck.ts`) and one palette and look style both.
 
+Looks. `brand-deck` and `brand-report` each have three looks, chosen by `data-look` on `<html>` (`clean`, `bold`, `editorial`). A look is a whole design, not a set of variables: every rule in `styles.css` after the shared part is scoped to one look. The deck's looks are spin-offs of the Ember, Tidepool and Teahouse decks; the report's of the Notebook, Tidepool and Teahouse reports. The shell carries `data-look="clean"` as the default and the studio theme replaces it.
+
 ### Placeholder content
 
 Layout and block partials hold sample content that explains itself, for example "One claim per card. Replace this text." or a three-row table with generic column names. No real names, numbers, companies or findings.
