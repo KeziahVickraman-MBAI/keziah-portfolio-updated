@@ -1,0 +1,13 @@
+<section class="slide slide--closing" data-type="closing">
+  <img class="art art--leaves-l" src="art/leaves-left.webp" alt="">
+  <img class="art art--sand" src="art/sand.webp" alt="">
+  <img class="art art--cup" src="art/cup-red.webp" alt="">
+  <div class="hero">
+    {{#if logo}}<img class="hero__logo" src="{{logo}}" alt="{{company}}">{{/if}}
+    <h2 class="hero__title">{{closingLine}}</h2>
+    {{#if closingNote}}<p class="hero__tag">{{closingNote}}</p>{{/if}}
+    <span class="rule"></span>
+    <p class="hero__meta">{{#if course}}<span>{{course}}</span>{{/if}}{{#if group}}<span>{{group}}</span>{{/if}}{{#if date}}<span>{{date}}</span>{{/if}}</p>
+    {{#if membersLine}}<p class="hero__meta">{{membersLine}}</p>{{/if}}
+  </div>
+</section>

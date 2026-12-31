@@ -1,0 +1,8 @@
+<section class="section section--references">
+  <header class="sec-head">
+    <h2><span class="sec-num"><i>—</i><b>R</b></span><span class="sec-title">References</span></h2>
+    {{#if citationStyle}}<p class="sec-note">{{citationStyle}}</p>{{/if}}
+  </header>
+  {{#if referenceList}}<ol class="refs">{{#each referenceList}}<li>{{this}}</li>{{/each}}</ol>{{/if}}
+  {{#if noReferenceList}}<p class="empty">No references listed yet. Add them to "referenceList" in brief.json, or ask Claude Code to build the list from your sources.</p>{{/if}}
+</section>

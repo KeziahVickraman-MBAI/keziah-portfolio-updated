@@ -1,0 +1,17 @@
+<section class="sheet sheet--contents">
+  <h2>{{contentsHeading}}</h2>
+  {{#if contentsTagline}}<p class="contents-tagline">{{contentsTagline}}</p>{{/if}}
+  <ol class="toc">
+    {{#each contentsRows}}<li class="grp">
+      <div class="round">Round {{number}}{{#if note}} · {{note}}{{/if}}</div>
+      <div class="row"><span class="n">{{number}}</span><span class="tt">{{title}}</span><span class="lead"></span><span class="r">{{num}}</span></div>
+      {{#if subsections}}<ul class="subs">{{#each subsections}}<li class="row"><span class="n">{{num}}</span><span class="tt">{{title}}</span></li>{{/each}}</ul>{{/if}}
+    </li>
+    {{/each}}<li class="grp grp--back">
+      <div class="round">Backstage · the receipts</div>
+      {{#if references}}<div class="row"><span class="n"></span><span class="tt">References</span><span class="lead"></span><span class="r">R</span></div>{{/if}}
+      {{#each appendixRows}}<div class="row"><span class="n"></span><span class="tt">Appendix {{letter}}: {{title}}</span><span class="lead"></span><span class="r">{{letter}}</span></div>{{/each}}
+    </li>
+  </ol>
+  <div class="contents-end" aria-hidden="true"><img class="fin" src="art/fin.svg" alt=""><span class="note">something is circling these pages. Read on.</span></div>
+</section>

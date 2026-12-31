@@ -1,0 +1,20 @@
+<section class="slide slide--agenda" data-type="agenda">
+  <img class="art art--leaves-r" src="art/leaves-right.webp" alt="">
+  <div class="cups" aria-hidden="true">
+    <img class="c-sand" src="art/sand-small.webp" alt="">
+    <img class="c1" src="art/cup-cream.webp" alt="">
+    <img class="c2" src="art/cup-green.webp" alt="">
+    <img class="c3" src="art/cup-pink.webp" alt="">
+    <img class="c4" src="art/cup-navy.webp" alt="">
+    <img class="c5" src="art/cup-red.webp" alt="">
+  </div>
+  <div class="agenda">
+    <h2 class="agenda__head">{{agendaHeading}}</h2>
+    {{#if agendaTagline}}<p class="agenda__tag">{{agendaTagline}}</p>{{/if}}
+    <ol class="agenda__list">
+      {{#each agendaRows}}<li><span class="pill">{{range}}</span><div><b>{{title}}</b>{{#if note}}<small>{{note}}</small>{{/if}}</div></li>
+      {{/each}}{{#if hasAppendix}}<li class="is-appendix"><span class="pill">{{appendixPage}}</span><div><b>Appendix</b><small>Supporting material</small></div></li>{{/if}}
+    </ol>
+  </div>
+  <div class="foot"><span class="foot__l">{{footer}}</span><span class="pg">{{pageNum}}</span></div>
+</section>

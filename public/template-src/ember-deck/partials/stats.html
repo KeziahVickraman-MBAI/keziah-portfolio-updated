@@ -1,0 +1,22 @@
+<section class="slide slide--content slide--stats" data-type="stats">
+  <header class="head"><span class="head__num">{{sectionNum}}</span><span class="head__label">{{sectionTitle}}</span></header>
+  {{#if logo}}<img class="slide-logo" src="{{logo}}" alt="">{{/if}}
+  <h2 class="headline">{{headline}}</h2>
+  <div class="body">
+    <div class="stats">
+      <div class="stat stat--dark"><p class="stat__num">Period or scope</p><p class="stat__label">Say where the numbers come from</p></div>
+      <div class="stat"><p class="stat__num">00%</p><p class="stat__label">What this number counts</p></div>
+      <div class="stat"><p class="stat__num">0.0m</p><p class="stat__label">What this number counts</p></div>
+      <div class="stat"><p class="stat__num">000</p><p class="stat__label">What this number counts</p></div>
+    </div>
+    <p class="caps">How the total breaks down</p>
+    <div class="breakdown">
+      <div class="panel">
+        <div class="bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="bars__labels"><span>Group A</span><span>Group B</span><span>Group C</span><span>Group D</span><span>Group E</span><span>Group F</span></div>
+      </div>
+      <p class="breakdown__text"><b>Say what the numbers mean</b> in two sentences: which one matters most, and what it changes. Replace every number with one from your sources.</p>
+    </div>
+  </div>
+  <footer class="foot"><span class="foot__text">{{footer}}</span><span class="foot__page">{{pageNum}}</span></footer>
+</section>

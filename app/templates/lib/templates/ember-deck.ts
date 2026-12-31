@@ -1,0 +1,37 @@
+import type { TemplateEntry } from "../types.ts";
+
+export const emberDeck: TemplateEntry = {
+  id: "ember-deck",
+  name: "Ember",
+  kind: "deck",
+  basedOn: "MariBank data governance deck (ACCT673)",
+  liveUrl: "https://maribank-dgq.vercel.app/",
+  description: "A flat orange cover with a large serif title, cream content slides with an orange section number, and Fraunces with Figtree.",
+  layouts: [
+    { id: "cards", label: "Cards" },
+    { id: "split", label: "Text and visual" },
+    { id: "table", label: "Table" },
+    { id: "steps", label: "Steps" },
+    { id: "stats", label: "Big numbers" },
+  ],
+  defaultAccent: "#FF6100",
+  ink: "#2A211C",
+  files: [
+    "shell.html",
+    "styles.css",
+    "deck.js",
+    "partials/cover.html",
+    "partials/agenda.html",
+    "partials/divider.html",
+    "partials/closing.html",
+    "partials/appendix.html",
+    "partials/cards.html",
+    "partials/split.html",
+    "partials/table.html",
+    "partials/steps.html",
+    "partials/stats.html",
+    "fonts/fraunces.woff2",
+    "fonts/fraunces-italic.woff2",
+    "fonts/figtree.woff2",
+  ],
+};

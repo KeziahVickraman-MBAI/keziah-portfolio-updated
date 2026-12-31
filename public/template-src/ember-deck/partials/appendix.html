@@ -1,0 +1,14 @@
+<section class="slide slide--appendix" data-type="appendix">
+  <div class="side">
+    <p class="side__big">Appendix</p>
+    <div class="side__rule"></div>
+    <p class="side__text">Supporting material for reference.</p>
+  </div>
+  <div class="appendix__main">
+    <p class="caps">In this appendix</p>
+    <ol class="appendix__list">
+      {{#each appendixRows}}<li class="appendix__row"><span class="appendix__letter">{{letter}}</span><span class="appendix__title">{{title}}</span></li>{{/each}}
+    </ol>
+  </div>
+  <footer class="foot"><span class="foot__text"></span><span class="foot__page">{{pageNum}}</span></footer>
+</section>

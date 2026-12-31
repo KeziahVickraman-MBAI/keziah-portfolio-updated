@@ -1,0 +1,11 @@
+<section class="slide slide--closing" data-type="closing">
+  <div class="deco" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <svg class="wave" aria-hidden="true" viewBox="0 0 1280 60" preserveAspectRatio="none"><path class="w-fill" d="M0 30C80 6 160 6 240 30S400 54 480 30S640 6 720 30S880 54 960 30S1120 6 1200 30S1260 42 1280 34V60H0Z"/><path class="w-line" d="M0 30C80 6 160 6 240 30S400 54 480 30S640 6 720 30S880 54 960 30S1120 6 1200 30S1260 42 1280 34"/></svg>
+  {{#if logo}}<img class="logo" src="{{logo}}" alt="">{{/if}}
+  <div class="cover-text">
+    <h2 class="display">{{closingLine}}</h2>
+    <svg class="swash" aria-hidden="true" viewBox="0 0 420 24" preserveAspectRatio="none"><path d="M4 11C92 3 210 5 300 8S396 9 416 6"/><path d="M44 20C130 15 226 15 330 17"/></svg>
+    {{#if closingNote}}<p class="sub">{{closingNote}}</p>{{/if}}
+  </div>
+  <div class="meta">{{#if company}}<span>{{company}}</span>{{/if}}{{#if date}}<span>{{date}}</span>{{/if}}{{#if membersLine}}<span class="names">{{membersLine}}</span>{{/if}}</div>
+</section>

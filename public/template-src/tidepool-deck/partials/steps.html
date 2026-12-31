@@ -1,0 +1,18 @@
+<section class="slide slide--steps" data-type="steps">
+  <div class="tag"><i>{{sectionNum}}</i><span class="t">{{sectionTitle}}</span>{{#if sectionNote}}<span class="ct">· {{sectionNote}}</span>{{/if}}</div>
+  <h2 class="headline">{{headline}}</h2>
+  <div class="body">
+    <ol class="steps">
+      <li><div class="card lift c-aqua"><span class="num">1</span><div class="lbl">Step one</div><h3>Name the step</h3><p>What happens here, in one or two sentences.</p><hr><p><b>Check:</b> how you know the step is done.</p><span class="gate">Output</span></div></li>
+      <li class="arrow" aria-hidden="true">→</li>
+      <li><div class="card lift c-sea"><span class="num">2</span><div class="lbl">Step two</div><h3>Name the step</h3><p>What happens here, in one or two sentences.</p><hr><p><b>Check:</b> how you know the step is done.</p><span class="gate">Output</span></div></li>
+      <li class="arrow" aria-hidden="true">→</li>
+      <li><div class="card lift c-lav"><span class="num">3</span><div class="lbl">Step three</div><h3>Name the step</h3><p>What happens here, in one or two sentences.</p><hr><p><b>Check:</b> how you know the step is done.</p><span class="gate">Output</span></div></li>
+      <li class="arrow" aria-hidden="true">→</li>
+      <li><div class="card lift c-blush"><span class="num">4</span><div class="lbl">Step four</div><h3>Name the step</h3><p>What happens here, in one or two sentences.</p><hr><p><b>Check:</b> how you know the step is done.</p><span class="gate">Output</span></div></li>
+    </ol>
+    <div class="steps-foot"><span class="note">↻ loop back if a step fails its check</span></div>
+  </div>
+  <svg class="wave wave--foot" viewBox="0 0 1280 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q 40 10 80 30 T 160 30 T 240 30 T 320 30 T 400 30 T 480 30 T 560 30 T 640 30 T 720 30 T 800 30 T 880 30 T 960 30 T 1040 30 T 1120 30 T 1200 30 T 1280 30 V60 H0Z"/></svg>
+  <div class="foot"><span>{{footer}}</span><span class="pg">{{page}} / {{totalPages}}</span></div>
+</section>

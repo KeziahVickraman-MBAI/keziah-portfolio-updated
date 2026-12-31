@@ -1,0 +1,9 @@
+<section class="section" id="section-{{sectionNumber}}">
+  <header class="opener">
+    <span class="tab">{{sectionNum}}</span>
+    <h2>{{sectionTitle}}</h2>
+    {{#if sectionNote}}<p class="opener-note">{{sectionNote}}</p>{{/if}}
+    {{#if subsections}}<ol class="in-sec">{{#each subsections}}<li><b>{{num}}</b><span>{{title}}</span></li>{{/each}}</ol>{{/if}}
+  </header>
+  {{{blocks}}}
+</section>

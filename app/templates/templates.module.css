@@ -1,0 +1,227 @@
+.page {
+  min-height: 100vh;
+  background: var(--bg);
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 120px 48px 80px;
+}
+
+.title {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: clamp(48px, 7vw, 80px);
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+
+.intro {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 18px;
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--subtle);
+  max-width: 640px;
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+}
+.ctaButton {
+  font-size: 14px;
+  padding: 11px 20px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--bg);
+  text-decoration: none;
+  border: 1px solid var(--accent);
+}
+.ctaButton:hover {
+  filter: brightness(1.08);
+}
+.ctaButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.ctaNote {
+  font-size: 13px;
+  color: var(--subtle);
+}
+
+.group {
+  margin-top: 48px;
+}
+
+.groupTitle {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--subtle);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--accent);
+  margin-bottom: 20px;
+}
+
+.grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+@media (min-width: 960px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+  transition: border-color 0.15s;
+}
+
+.card:hover {
+  border-color: var(--accent);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.thumb {
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+
+.thumbReport {
+  padding: 16px 16px 0;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 6px;
+  padding: 16px 18px 20px;
+}
+
+.cardName {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cardBased {
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.cardDesc {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--subtle);
+}
+
+.groupIntro {
+  font-size: 13px;
+  color: var(--subtle);
+  margin: -8px 0 20px;
+}
+
+.work {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.workImage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+.workImage img {
+  object-fit: cover;
+  object-position: top;
+}
+.workImageReport img {
+  object-fit: cover;
+  object-position: top center;
+}
+
+.workMeta {
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--subtle);
+}
+
+.workActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.edit {
+  font-size: 13px;
+  padding: 7px 18px;
+  border-radius: 4px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  text-decoration: none;
+}
+.edit:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
+.edit:focus-visible,
+.view:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.view {
+  font-size: 12px;
+  color: var(--accent2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 104px 16px 64px;
+  }
+  .intro {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

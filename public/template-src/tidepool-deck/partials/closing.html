@@ -1,0 +1,19 @@
+<section class="slide slide--closing" data-type="closing">
+  <span class="note ask" aria-hidden="true">ask us anything!</span>
+  <div class="hero">
+    <h2 class="display">{{closingLine}}</h2>
+    {{#if closingNote}}<p class="sub">{{closingNote}}</p>{{/if}}
+    {{#if hasAppendix}}<p class="note">the appendix is right after this →</p>{{/if}}
+  </div>
+  <div class="waterline">
+    <svg class="wave wave--line" viewBox="0 0 1280 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 Q 40 15 80 40 T 160 40 T 240 40 T 320 40 T 400 40 T 480 40 T 560 40 T 640 40 T 720 40 T 800 40 T 880 40 T 960 40 T 1040 40 T 1120 40 T 1200 40 T 1280 40 V60 H0Z"/><path class="crest" d="M0 40 Q 40 15 80 40 T 160 40 T 240 40 T 320 40 T 400 40 T 480 40 T 560 40 T 640 40 T 720 40 T 800 40 T 880 40 T 960 40 T 1040 40 T 1120 40 T 1200 40 T 1280 40"/></svg>
+    <div class="trio" aria-hidden="true"><img class="shark s1" src="art/shark-bag.webp" alt=""><img class="shark s2" src="art/shark-coin.webp" alt=""><img class="shark s3" src="art/shark-heart.webp" alt=""></div>
+  </div>
+  <div class="sea">
+    <div class="people">
+      <div class="lbl">{{#if company}}<span class="sep">{{company}}</span>{{/if}}{{#if group}}<span class="sep">{{group}}</span>{{/if}}{{#if date}}<span class="sep">{{date}}</span>{{/if}}</div>
+      {{#if membersLine}}<div>{{membersLine}}</div>{{/if}}
+    </div>
+    <div class="lurk" aria-hidden="true"><img class="fin" src="art/fin.svg" alt=""><span class="note">← even the fin says thanks</span></div>
+  </div>
+</section>

@@ -1,0 +1,13 @@
+<figure class="block block--figure">
+  <div class="fig-panel">
+    <svg class="fig-chart" viewBox="0 0 600 240" preserveAspectRatio="none" aria-hidden="true" fill="none">
+      <path d="M50 20 V200 H580" class="fc-axis"/>
+      <path d="M50 155 H580 M50 110 H580 M50 65 H580" class="fc-grid"/>
+      <path d="M50 170 L140 150 L230 160 L320 118 L410 96 L500 74 L580 58" class="fc-line"/>
+      <path d="M50 182 L140 176 L230 168 L320 165 L410 150 L500 146 L580 136" class="fc-line fc-line--2"/>
+      <g class="fc-dot"><circle cx="320" cy="118" r="5"/><circle cx="500" cy="74" r="5"/></g>
+    </svg>
+    <p class="fig-note">Figure goes here. Replace this panel with your chart, diagram or image.</p>
+  </div>
+  {{#if label}}<figcaption class="cap"><b>{{label}}</b> {{caption}}</figcaption>{{/if}}
+</figure>

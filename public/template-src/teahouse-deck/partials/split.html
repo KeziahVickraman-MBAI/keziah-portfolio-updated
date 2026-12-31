@@ -1,0 +1,22 @@
+<section class="slide slide--split slide--content" data-type="split" data-sec="{{sectionNum}}">
+  <img class="leafart" src="art/leaves-right.webp" alt="">
+  <div class="inner">
+    <p class="kicker"><span class="kicker__n">{{sectionNum}}</span>{{sectionTitle}}</p>
+    <h2 class="head">{{headline}}</h2>
+    <div class="body">
+      <div class="split">
+        <div class="panel">
+          <div class="ptop"><span class="label">Visual</span><span class="chip">Label</span></div>
+          <div class="visual">Chart, photo or diagram goes here</div>
+          <p class="caption"><span class="num">1</span><span>One sentence that tells the audience what to look at.</span></p>
+        </div>
+        <ul class="dot-list">
+          <li><h4>First point</h4><p>What the visual shows, in one or two lines. Replace this text.</p><span class="src">Source: name, year</span></li>
+          <li><h4>Second point</h4><p>Why it matters for the decision on this slide.</p><span class="src">Source: name, year</span></li>
+          <li><h4>Third point</h4><p>What follows from it, or what is still unknown.</p><span class="src">Source: name, year</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="foot__l">{{footer}}</span><span class="rail">{{#each agendaRows}}<i data-n="{{num}}"><b>{{num}}</b><span>{{title}}</span></i>{{/each}}</span><span class="pg">{{pageNum}}</span></div>
+</section>

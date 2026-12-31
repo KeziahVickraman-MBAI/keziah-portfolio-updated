@@ -5,9 +5,9 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 const NAV_LINKS = [
   { label: "Work", href: "/projects" },
   { label: "AI", href: "/ai" },
+  { label: "Templates", href: "/templates" },
   { label: "R", href: "/r" },
   { label: "Python", href: "/python" },
-  { label: "Graveyard", href: "/grave" },
   { label: "Contact", href: "/contact" },
 ] as const;
 

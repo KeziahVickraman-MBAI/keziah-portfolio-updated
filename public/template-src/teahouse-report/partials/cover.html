@@ -1,0 +1,20 @@
+<section class="sheet sheet--cover">
+  <img class="art cover__fl" src="art/floral-left.webp" alt="">
+  <img class="art cover__fr" src="art/floral-right.webp" alt="">
+  <img class="art cover__sand" src="art/sand.webp" alt="">
+  {{#if coverImage}}<img class="cover__image" src="{{coverImage}}" alt="">{{/if}}
+  <img class="art cover__cup" src="art/cup-navy.webp" alt="">
+  <div class="cover__body">
+    {{#if logo}}<img class="cover__logo" src="{{logo}}" alt="{{company}}">{{/if}}
+    <h1 class="cover__title">{{titleBefore}}{{#if titleEm}}<em>{{titleEm}}</em>{{/if}}{{titleAfter}}</h1>
+    {{#if subtitle}}<p class="cover__sub">{{subtitle}}</p>{{/if}}
+    {{#if eyebrow}}<p class="cover__eyebrow">{{eyebrow}}</p>{{/if}}
+    <span class="rule"></span>
+    <p class="cover__line">{{#if course}}<span>{{course}}</span>{{/if}}{{#if company}}<span>{{company}}</span>{{/if}}</p>
+    {{#if group}}<p class="cover__meta"><b>{{group}}</b></p>{{/if}}
+    {{#if members}}<ul class="cover__people">{{#each members}}<li>{{name}}{{#if id}}<i>{{id}}</i>{{/if}}</li>{{/each}}</ul>{{/if}}
+    {{#if submittedTo}}<p class="cover__meta">Submitted to <b>{{submittedTo}}</b></p>{{/if}}
+    {{#if date}}<p class="cover__meta">{{date}}</p>{{/if}}
+    {{#if wordLimit}}<p class="cover__meta">Word limit <b>{{wordLimit}}</b></p>{{/if}}
+  </div>
+</section>

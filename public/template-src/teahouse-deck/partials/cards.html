@@ -1,0 +1,28 @@
+<section class="slide slide--cards slide--content" data-type="cards" data-sec="{{sectionNum}}">
+  <img class="leafart" src="art/leaves-right.webp" alt="">
+  <div class="inner">
+    <p class="kicker"><span class="kicker__n">{{sectionNum}}</span>{{sectionTitle}}</p>
+    <h2 class="head">{{headline}}</h2>
+    <div class="body">
+      <div class="cardrow">
+        <article class="tcard">
+          <div class="tcard__top"><p class="label">Point 1</p><h3>One claim per card</h3><p>State the claim in a sentence. Replace this text with your own.</p></div>
+          <div class="tcard__mid"><p class="label">Evidence</p><h4>The supporting fact</h4><p>The number or source that backs the claim, in one line.</p><span class="chip">Source name</span></div>
+          <div class="tcard__who"><span class="av">A</span><div><p class="label">Owner</p><b>Team or person</b></div></div>
+        </article>
+        <article class="tcard">
+          <div class="tcard__top"><p class="label">Point 2</p><h3>A second claim</h3><p>Keep each card to two or three lines of text.</p></div>
+          <div class="tcard__mid"><p class="label">Evidence</p><h4>The supporting fact</h4><p>The number or source that backs the claim, in one line.</p><span class="chip">Source name</span></div>
+          <div class="tcard__who"><span class="av">A</span><div><p class="label">Owner</p><b>Team or person</b></div></div>
+        </article>
+        <article class="tcard">
+          <div class="tcard__top"><p class="label">Decision</p><h3>What to decide</h3><p>The third card is red: use it for the point that matters most.</p></div>
+          <div class="tcard__mid"><p class="label">Evidence</p><h4>The supporting fact</h4><p>The number or source that backs the claim, in one line.</p><span class="chip chip--accent">Source name</span></div>
+          <div class="tcard__who"><span class="av">A</span><div><p class="label">Owner</p><b>Team or person</b></div></div>
+        </article>
+      </div>
+      <p class="takeaway"><span class="lab">So what</span><span>One sentence that joins the three cards into a single message.</span></p>
+    </div>
+  </div>
+  <div class="foot"><span class="foot__l">{{footer}}</span><span class="rail">{{#each agendaRows}}<i data-n="{{num}}"><b>{{num}}</b><span>{{title}}</span></i>{{/each}}</span><span class="pg">{{pageNum}}</span></div>
+</section>

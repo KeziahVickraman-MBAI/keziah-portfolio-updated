@@ -1,0 +1,34 @@
+<section class="slide slide--table slide--content" data-type="table" data-sec="{{sectionNum}}">
+  <img class="leafart" src="art/leaves-right.webp" alt="">
+  <div class="inner">
+    <p class="kicker"><span class="kicker__n">{{sectionNum}}</span>{{sectionTitle}}</p>
+    <h2 class="head">{{headline}}</h2>
+    <div class="body">
+      <div class="tablewrap">
+        <div>
+          <table class="fin">
+            <thead><tr><th>Item</th><th>Year 1</th><th>Year 2</th><th>Year 3</th><th>Total</th></tr></thead>
+            <tbody>
+              <tr class="grp"><td colspan="5">Group label</td></tr>
+              <tr><td>First row</td><td>120</td><td>240</td><td>360</td><td>720</td></tr>
+              <tr><td>Second row</td><td>80</td><td>110</td><td>150</td><td>340</td></tr>
+              <tr><td>Third row</td><td>(40)</td><td>(30)</td><td>(30)</td><td>(100)</td></tr>
+              <tr class="lead"><td>Subtotal</td><td>160</td><td>320</td><td>480</td><td>960</td></tr>
+              <tr class="hi"><td>Result to highlight</td><td>160</td><td>480</td><td>960</td><td>960</td></tr>
+            </tbody>
+          </table>
+          <p class="tablenote">Sample figures. Units, source and notes go here.</p>
+        </div>
+        <div class="panel notes">
+          <p class="label">Key assumptions</p>
+          <dl>
+            <div><dt>Assumption 1</dt><dd>What the numbers depend on, and where it comes from.</dd></div>
+            <div><dt>Assumption 2</dt><dd>A second input, with its source.</dd></div>
+            <div><dt>Assumption 3</dt><dd>What would change the result.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="foot__l">{{footer}}</span><span class="rail">{{#each agendaRows}}<i data-n="{{num}}"><b>{{num}}</b><span>{{title}}</span></i>{{/each}}</span><span class="pg">{{pageNum}}</span></div>
+</section>

@@ -1,0 +1,10 @@
+<section class="slide slide--content slide--list" data-type="list">
+  <div class="top"><i>{{sectionNum}}</i><span class="t">{{sectionTitle}}</span>{{#if sectionNote}}<span class="n">{{sectionNote}}</span>{{/if}}{{#if logo}}<img class="mark" src="{{logo}}" alt="">{{/if}}</div>
+  <h2 class="headline">{{headline}}</h2>
+  <div class="body">
+    {{#if hasContent}}{{#if lead}}<p class="lead-solo">{{lead}}</p>{{/if}}{{#if points}}<ol class="points">{{#each points}}<li><span>{{this}}</span></li>{{/each}}</ol>{{/if}}{{/if}}
+    {{#if noContent}}<div class="empty">Nothing on this slide yet.<br>Add its content in brief.json, or ask Claude Code to fill it from your sources.</div>{{/if}}
+    {{#if source}}<p class="src">{{source}}</p>{{/if}}
+  </div>
+  <div class="foot"><span>{{footer}}</span><span>{{page}} / {{totalPages}}</span></div>
+</section>

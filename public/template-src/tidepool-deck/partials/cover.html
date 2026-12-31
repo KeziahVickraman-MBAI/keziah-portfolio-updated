@@ -1,0 +1,21 @@
+<section class="slide slide--cover" data-type="cover">
+  {{#if logo}}<img class="logo" src="{{logo}}" alt="">{{/if}}
+  <div class="hero">
+    <div class="tag">{{#if course}}<i>{{course}}</i>{{/if}}<span class="t">{{eyebrow}}</span></div>
+    <h1 class="display">{{titleBefore}}{{#if titleEm}}<em>{{titleEm}}</em>{{/if}}{{titleAfter}}</h1>
+    {{#if subtitle}}<p class="sub">{{subtitle}}</p>{{/if}}
+    {{#if company}}<p class="company">{{company}}</p>{{/if}}
+  </div>
+  <div class="waterline">
+    <svg class="wave wave--line" viewBox="0 0 1280 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 Q 40 15 80 40 T 160 40 T 240 40 T 320 40 T 400 40 T 480 40 T 560 40 T 640 40 T 720 40 T 800 40 T 880 40 T 960 40 T 1040 40 T 1120 40 T 1200 40 T 1280 40 V60 H0Z"/><path class="crest" d="M0 40 Q 40 15 80 40 T 160 40 T 240 40 T 320 40 T 400 40 T 480 40 T 560 40 T 640 40 T 720 40 T 800 40 T 880 40 T 960 40 T 1040 40 T 1120 40 T 1200 40 T 1280 40"/></svg>
+    <div class="trio" aria-hidden="true"><img class="shark s1" src="art/shark-bag.webp" alt=""><img class="shark s2" src="art/shark-coin.webp" alt=""><img class="shark s3" src="art/shark-heart.webp" alt=""></div>
+    {{#if coverImage}}<div class="photo cover-photo lift"><img src="{{coverImage}}" alt=""></div>{{/if}}
+  </div>
+  <div class="sea">
+    <div class="people">
+      <div class="lbl">{{#if membersLine}}<span class="sep">Presented by</span>{{/if}}{{#if group}}<span class="sep">{{group}}</span>{{/if}}{{#if date}}<span class="sep">{{date}}</span>{{/if}}</div>
+      {{#if membersLine}}<div>{{membersLine}}</div>{{/if}}
+    </div>
+    <div class="lurk" aria-hidden="true"><img class="fin" src="art/fin.svg" alt=""><span class="note">← someone is lurking</span></div>
+  </div>
+</section>

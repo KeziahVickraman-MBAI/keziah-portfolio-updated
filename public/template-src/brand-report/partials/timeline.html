@@ -1,0 +1,7 @@
+<div class="block block--timeline">
+  {{#if caption}}<h3>{{caption}}</h3>{{/if}}
+  {{#if lead}}<p class="lead">{{lead}}</p>{{/if}}
+  {{#if items}}<ol class="timeline">{{#each items}}<li><div class="yr">{{label}}</div><div class="what">{{#if title}}<h4>{{title}}</h4>{{/if}}{{#if text}}<p>{{text}}</p>{{/if}}</div></li>{{/each}}</ol>{{/if}}
+  {{#if noContent}}<p class="empty">Nothing in this part yet. Add its content in brief.json, or ask Claude Code to write it from your sources.</p>{{/if}}
+  {{#if source}}<p class="src">{{source}}</p>{{/if}}
+</div>
