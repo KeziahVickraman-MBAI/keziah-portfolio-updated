@@ -438,6 +438,7 @@ export function Generator() {
                   id={c.base}
                   brief={previewCustomBriefs[c.id] ?? customBriefs[c.id]}
                   logo={useLogo && logo ? logo : c.logo}
+                  cover={c.cover?.url}
                   theme={customThemes[c.id]}
                   className={styles.thumb}
                 />
@@ -452,7 +453,7 @@ export function Generator() {
             ))}
             {studioReports.map(({ c, brief, theme }) => (
               <li key={c.id} className={styles.choice}>
-                <CoverThumb id={REPORT_TEMPLATE} brief={brief} logo={c.logo} theme={theme} className={`${styles.thumb} ${styles.thumbReport}`} />
+                <CoverThumb id={REPORT_TEMPLATE} brief={brief} logo={c.logo} cover={c.cover?.url} theme={theme} className={`${styles.thumb} ${styles.thumbReport}`} />
                 <div className={styles.choiceBody}>
                   <span className={styles.choiceName}>{c.name}</span>
                   <span className={styles.muted}>Report made from your studio deck · {c.company}</span>

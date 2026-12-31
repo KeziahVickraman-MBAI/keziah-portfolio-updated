@@ -11,7 +11,7 @@ import { SchemaEditor } from "./SchemaEditor";
 import { Preview } from "./Preview";
 import { Outputs } from "./Outputs";
 import { clearSeedLogo, dataUrlToFile, getCustomTemplate, logoPath, peekSeedLogo } from "../drafts";
-import { briefFor, hasReport, reportDraftId, reportFor, reportThemeOf, themeOf, type CustomTemplate } from "../lib/custom.ts";
+import { briefFor, coverPathOf, hasReport, isRemotePhoto, reportDraftId, reportFor, reportThemeOf, themeOf, type CustomTemplate } from "../lib/custom.ts";
 import { REPORT_TEMPLATE } from "../lib/report-from-deck.ts";
 import styles from "./builder.module.css";
 
@@ -33,11 +33,28 @@ function loadDraft(draftId: string): Brief | null {
     if (!r.ok) return null;
     // Uploaded images are not kept between visits.
     r.brief.brand.logo = null;
-    r.brief.brand.coverImage = null;
+    // A picture that lives on its own site (Unsplash) is still there next time.
+    if (!isRemotePhoto(r.brief.brand.coverImage)) r.brief.brand.coverImage = null;
     return r.brief;
   } catch {
     return null;
   }
+}
+
+// The cover picture saved with a studio template: a file for the zip when it was uploaded or
+// read from a link, or left at its own address when it is an Unsplash picture.
+function coverUpload(custom: CustomTemplate | null | undefined, b: Brief): Uploads {
+  if (!custom?.cover) return {};
+  if (custom.cover.credit && !b.brand.coverCredit) b.brand.coverCredit = custom.cover.credit;
+  const path = coverPathOf(custom.cover);
+  b.brand.coverImage = path;
+  if (isRemotePhoto(custom.cover.url)) return {};
+  const file = dataUrlToFile(custom.cover.url);
+  if (!file) {
+    b.brand.coverImage = null;
+    return {};
+  }
+  return { coverImage: { file, url: URL.createObjectURL(file), path } };
 }
 
 const noop = () => () => {};
@@ -92,6 +109,7 @@ function BuilderInner({ id, customId }: { id: string; customId: string | null })
       ups = { logo: { file, url: URL.createObjectURL(file), path } };
       b.brand.logo = path;
     }
+    ups = { ...ups, ...coverUpload(custom, b) };
     return { brief: b, uploads: ups };
   });
   const [brief, setBrief] = useState<Brief>(initial.brief);
@@ -142,8 +160,8 @@ function BuilderInner({ id, customId }: { id: string; customId: string | null })
     if (file) {
       const path = logoPath(file);
       b.brand.logo = path;
-      setUploads({ logo: { file, url: URL.createObjectURL(file), path } });
-    } else setUploads({});
+      setUploads({ logo: { file, url: URL.createObjectURL(file), path }, ...coverUpload(custom, b) });
+    } else setUploads(coverUpload(custom, b));
     setBrief(b);
     setPromptOverride(null);
   };

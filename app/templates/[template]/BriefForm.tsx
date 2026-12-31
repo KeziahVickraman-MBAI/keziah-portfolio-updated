@@ -101,9 +101,11 @@ function ImageInput({
   uploads,
   setUploads,
   update,
+  remote,
 }: {
   label: string;
   kind: "logo" | "coverImage";
+  remote?: string | null; // a picture kept at its own address (https), shown when there is no upload
   uploads: Uploads;
   setUploads: Props["setUploads"];
   update: Update;
@@ -129,21 +131,23 @@ function ImageInput({
     setUploads((u) => ({ ...u, [kind]: { file, url: URL.createObjectURL(file), path } }));
     update((b) => {
       b.brand[kind] = path;
+      if (kind === "coverImage") delete b.brand.coverCredit;
     });
   };
   const remove = () => {
     setUploads((u) => ({ ...u, [kind]: undefined }));
     update((b) => {
       b.brand[kind] = null;
+      if (kind === "coverImage") delete b.brand.coverCredit;
     });
   };
   return (
     <div className={styles.field}>
       <label htmlFor={id}>{label}</label>
       <div className={styles.imageRow}>
-        {current && (
+        {(current || remote) && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={current.url} alt="" className={styles.imageThumb} />
+          <img src={current?.url ?? remote ?? ""} alt="" className={styles.imageThumb} />
         )}
         <input
           id={id}
@@ -152,7 +156,7 @@ function ImageInput({
           aria-describedby={msgId}
           onChange={(e) => onFile(e.target.files?.[0], e.target)}
         />
-        {current && (
+        {(current || remote) && (
           <button type="button" className={styles.smallButton} onClick={remove}>
             Remove
           </button>
@@ -326,7 +330,14 @@ export function BriefForm({ template, defaultAccent, brief, update, uploads, set
           )}
         </div>
         <ImageInput label="Logo" kind="logo" uploads={uploads} setUploads={setUploads} update={update} />
-        <ImageInput label="Cover image" kind="coverImage" uploads={uploads} setUploads={setUploads} update={update} />
+        <ImageInput
+          label="Cover image"
+          kind="coverImage"
+          uploads={uploads}
+          setUploads={setUploads}
+          update={update}
+          remote={/^https:\/\//.test(brief.brand.coverImage ?? "") ? brief.brand.coverImage : null}
+        />
         <p className={styles.hint}>PNG, JPEG, WebP or SVG, up to 2 MB. Images stay in this browser until you download.</p>
       </fieldset>
 

@@ -1,6 +1,7 @@
 import { buildDocument, type Sources } from "./assemble.ts";
 import { derive, type Brief } from "./brief.ts";
 import type { Theme } from "./theme.ts";
+import { isRemotePhoto } from "./custom.ts";
 
 export interface Upload {
   path: string; // e.g. "assets/logo.png"
@@ -37,7 +38,9 @@ export function buildZipFiles(
     brand: {
       ...brief.brand,
       logo: uploads.find((u) => u.path.startsWith("assets/logo")) ? brief.brand.logo : null,
-      coverImage: uploads.find((u) => u.path.startsWith("assets/cover")) ? brief.brand.coverImage : null,
+      // A picture file in the zip, or a picture that stays on its own site (Unsplash asks for that).
+      coverImage:
+        uploads.find((u) => u.path.startsWith("assets/cover")) || isRemotePhoto(brief.brand.coverImage) ? brief.brand.coverImage : null,
     },
   };
   files[root + "index.html"] = enc.encode(buildDocument(forZip, sources, { theme }));

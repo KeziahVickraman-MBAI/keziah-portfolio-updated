@@ -13,10 +13,11 @@ interface Props {
   className?: string;
   brief?: Brief; // defaults to the template's example
   logo?: string | null; // data: or blob: URL
+  cover?: string | null; // the cover picture, when the template has one
   theme?: Theme | null; // a studio palette
 }
 
-export function CoverThumb({ id, className, brief, logo, theme }: Props) {
+export function CoverThumb({ id, className, brief, logo, cover, theme }: Props) {
   const t = getTemplate(id);
   const { sources, error } = useSources(id);
 
@@ -27,13 +28,13 @@ export function CoverThumb({ id, className, brief, logo, theme }: Props) {
         preview: true,
         only: t.kind === "deck" ? 0 : "cover",
         baseUrl: absoluteTemplateUrl(id),
-        images: logo ? { logo } : undefined,
+        images: logo || cover ? { logo: logo ?? null, coverImage: cover ?? null } : undefined,
         theme,
       });
     } catch {
       return "";
     }
-  }, [sources, t, id, brief, logo, theme]);
+  }, [sources, t, id, brief, logo, cover, theme]);
 
   if (!t) return null;
   const isDeck = t.kind === "deck";

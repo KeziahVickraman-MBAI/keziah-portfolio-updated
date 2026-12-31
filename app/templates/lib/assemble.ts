@@ -51,6 +51,7 @@ export function baseValues(brief: Brief, d: Derived, opts: BuildOptions = {}): V
     footer: d.footer,
     logo,
     coverImage,
+    coverCredit: coverImage ? (brief.brand.coverCredit ?? "") : "",
     ...accentFor(brief, d, opts.theme),
     appendixRows: d.appendixRows,
     hasAppendix: d.appendixRows.length > 0,
@@ -58,6 +59,8 @@ export function baseValues(brief: Brief, d: Derived, opts: BuildOptions = {}): V
   if (brief.kind === "deck") {
     return {
       ...common,
+      // The first key figures in the deck, shown as chips on a cover with a picture.
+      coverStats: (brief.sections.flatMap((s) => s.slides).find((s) => s.layout === "stats" && s.content?.items.length)?.content?.items ?? []).slice(0, 2),
       agendaHeading: brief.agenda.heading,
       agendaTagline: brief.agenda.tagline,
       agendaRows: d.agendaRows,

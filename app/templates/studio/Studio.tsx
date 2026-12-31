@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { buildDocument } from "../lib/assemble.ts";
 import { derive, contrast, validateBrief, type DeckBrief } from "../lib/brief.ts";
-import { briefFor, hasReport, newCustomId, reportFor, reportThemeOf, themeOf, type CustomTemplate } from "../lib/custom.ts";
+import { briefFor, hasReport, newCustomId, reportFor, reportThemeOf, themeOf, type CoverPhoto, type CustomTemplate } from "../lib/custom.ts";
 import { REPORT_TEMPLATE } from "../lib/report-from-deck.ts";
 import { brandColors, buildPalette, dominantColors, type Harmony, type Palette } from "../lib/palette.ts";
 import { RESEARCH_TEMPLATE, deckFromResearch, type Research, type ResearchEvent } from "../lib/research.ts";
@@ -13,6 +13,7 @@ import { LOOKS, type Look } from "../lib/theme.ts";
 import { SlideFrame } from "../SlideFrame";
 import { absoluteTemplateUrl, useSources } from "../sources";
 import { deleteCustomTemplate, readCustomTemplates, saveCustomTemplate } from "../drafts";
+import { CoverPicker } from "./CoverPicker";
 import styles from "./studio.module.css";
 
 type Step = Extract<ResearchEvent, { type: "step" }>;
@@ -105,9 +106,9 @@ function RoughDeck({ custom }: { custom: CustomTemplate }) {
   const count = useMemo(() => derive(brief).slides.length, [brief]);
   const docs = useMemo(() => {
     if (!sources) return [];
-    const opts = { preview: true, baseUrl: absoluteTemplateUrl(custom.base), theme, images: { logo: custom.logo } };
+    const opts = { preview: true, baseUrl: absoluteTemplateUrl(custom.base), theme, images: { logo: custom.logo, coverImage: custom.cover?.url ?? null } };
     return Array.from({ length: count }, (_, i) => buildDocument(brief, sources, { ...opts, only: i }));
-  }, [sources, brief, theme, count, custom.base, custom.logo]);
+  }, [sources, brief, theme, count, custom.base, custom.logo, custom.cover]);
 
   if (error) return <p className={styles.error}>The preview could not load.</p>;
   if (!docs.length) return <div className={styles.loading}>Building the deck</div>;
@@ -131,7 +132,7 @@ function RoughReport({ custom }: { custom: CustomTemplate }) {
       preview: true,
       baseUrl: absoluteTemplateUrl(REPORT_TEMPLATE),
       theme: reportThemeOf(custom),
-      images: { logo: custom.logo },
+      images: { logo: custom.logo, coverImage: custom.cover?.url ?? null },
     });
   }, [sources, custom]);
 
@@ -280,6 +281,7 @@ export function Studio() {
   const [aiDeck, setAiDeck] = useState<DeckBrief | null>(null);
   const [writer, setWriter] = useState("");
   const [view, setView] = useState<"deck" | "report">("deck");
+  const [cover, setCover] = useState<CoverPhoto | null>(null);
 
   // Ask the server once whether the AI option is set up.
   useEffect(() => {
@@ -338,6 +340,7 @@ export function Studio() {
       const s = Array.from(new Set([...colours, ...(theme ? [theme] : [])]));
       setResearch(data);
       setAiDeck(written);
+      setCover(null);
       setWriter(by);
       setSeeds(s);
       setOverrides({});
@@ -374,11 +377,12 @@ export function Studio() {
       logo: useLogo && research.logo ? research.logo : null,
       created: new Date().toISOString(),
       look,
+      cover,
       brief: deck,
     };
     // palette is rebuilt each render from generated + overrides
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [research, deck, templateName, harmony, generated, overrides, useLogo, savedId, look]);
+  }, [research, deck, templateName, harmony, generated, overrides, useLogo, savedId, look, cover]);
 
   // Preview follows edits after a short pause.
   const [previewCustom, setPreviewCustom] = useState<CustomTemplate | null>(null);
@@ -595,9 +599,26 @@ export function Studio() {
             </div>
           </section>
 
+          <section className={styles.block} aria-labelledby="st-pic">
+            <h2 id="st-pic" className={styles.step}>
+              4. Cover picture
+            </h2>
+            <p className={styles.hint}>
+              Optional. A picture takes the place of the shapes on the cover of the deck and the report, with the first key
+              figures beside it. Leave it out to keep the plain cover.
+            </p>
+            <CoverPicker
+              key={research.name}
+              value={cover}
+              onChange={setCover}
+              company={research.name}
+              description={research.description || research.summary || ""}
+            />
+          </section>
+
           <section className={styles.block} aria-labelledby="st-4">
             <h2 id="st-4" className={styles.step}>
-              4. The deck and its report
+              5. The deck and its report
             </h2>
             <div className={styles.tabs} role="group" aria-label="Show as">
               <button type="button" aria-pressed={view === "deck"} onClick={() => setView("deck")}>

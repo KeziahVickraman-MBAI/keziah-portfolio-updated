@@ -19,7 +19,41 @@ export interface CustomTemplate {
   logo: string | null; // data: URL
   created: string; // ISO date
   look: Look; // only the brand deck uses it
+  cover: CoverPhoto | null; // the picture on the cover, if one was chosen
   brief: DeckBrief | null; // the researched deck, when the studio built one
+}
+
+// A cover picture. url is a data: URL (an upload or a pasted link, read by the server) or a
+// picture that stays on images.unsplash.com, as Unsplash asks. credit is shown on the cover.
+export interface CoverPhoto {
+  url: string;
+  credit: string;
+  link: string; // the page it came from, for the sources
+}
+
+const PHOTO_DATA = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+export const MAX_PHOTO_CHARS = 1_400_000; // about 1 MB of picture as base64
+
+export function isRemotePhoto(url: string | null | undefined): boolean {
+  return typeof url === "string" && /^https:\/\/images\.unsplash\.com\/[^\s"'<>]+$/.test(url);
+}
+
+export function validCover(v: unknown): CoverPhoto | null {
+  if (!v || typeof v !== "object") return null;
+  const o = v as Record<string, unknown>;
+  const url = typeof o.url === "string" ? o.url : "";
+  const ok = isRemotePhoto(url) || (url.length <= MAX_PHOTO_CHARS && PHOTO_DATA.test(url));
+  if (!ok) return null;
+  const text = (x: unknown, max: number) => (typeof x === "string" ? x.replace(/\s+/g, " ").trim().slice(0, max) : "");
+  const link = text(o.link, 400);
+  return { url, credit: text(o.credit, 120), link: /^https?:\/\//.test(link) ? link : "" };
+}
+
+// Where the cover picture sits in a brief: a file in the project, or the remote address.
+export function coverPathOf(cover: CoverPhoto): string {
+  if (isRemotePhoto(cover.url)) return cover.url;
+  const type = cover.url.slice(11, cover.url.indexOf(";"));
+  return `assets/cover.${type === "jpeg" ? "jpg" : type}`;
 }
 
 const HEX = /^#[0-9A-F]{6}$/i;
@@ -57,6 +91,7 @@ export function validateCustom(v: unknown): CustomTemplate | null {
     logo,
     created: str(o.created, 40) || new Date(0).toISOString(),
     look: LOOKS.some((l) => l.id === o.look) ? (o.look as Look) : "clean",
+    cover: validCover(o.cover),
     brief: deckOf(o.brief, base),
   };
 }
@@ -77,6 +112,7 @@ export function briefFor(c: CustomTemplate): Brief {
     const b = structuredClone(c.brief);
     b.brand.accent = null;
     b.brand.logo = c.logo ? "assets/logo.png" : null;
+    setCover(b, c);
     return b;
   }
   const sources = [c.website, c.sourceUrl].filter(Boolean).map((url) => ({ url, title: "", note: "" }));
@@ -89,7 +125,14 @@ export function briefFor(c: CustomTemplate): Brief {
     sources,
   });
   b.brand.accent = null; // the theme supplies it
+  setCover(b, c);
   return b;
+}
+
+function setCover(b: Brief, c: CustomTemplate) {
+  b.brand.coverImage = c.cover ? coverPathOf(c.cover) : null;
+  if (c.cover?.credit) b.brand.coverCredit = c.cover.credit;
+  else delete b.brand.coverCredit;
 }
 
 // ---------------------------------------------------------------- the report made from a deck
@@ -113,5 +156,6 @@ export function reportFor(c: CustomTemplate, deck?: DeckBrief | null): ReportBri
   const from = deck ?? (briefFor(c) as DeckBrief);
   const r = reportFromDeck(from);
   r.brand.logo = c.logo ? "assets/logo.png" : null;
+  setCover(r, c);
   return r;
 }

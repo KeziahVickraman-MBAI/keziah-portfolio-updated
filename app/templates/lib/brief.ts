@@ -26,7 +26,7 @@ export interface BriefBase {
   };
   footer: string;
   appendix: { include: boolean; items: string[] };
-  brand: { accent: string | null; logo: string | null; coverImage: string | null };
+  brand: { accent: string | null; logo: string | null; coverImage: string | null; coverCredit?: string };
   build: {
     purpose: string;
     audience: string;
@@ -372,6 +372,8 @@ export function validateBrief(value: unknown): ValidateResult {
       accent,
       logo: typeof brand.logo === "string" ? brand.logo : null,
       coverImage: typeof brand.coverImage === "string" ? brand.coverImage : null,
+      // Who made the cover picture, shown small on the cover.
+      ...(typeof brand.coverCredit === "string" && brand.coverCredit.trim() ? { coverCredit: brand.coverCredit.trim().slice(0, 120) } : {}),
     },
     build: {
       purpose: str(build.purpose, "build.purpose", LIMITS.long),
