@@ -11,7 +11,8 @@ import { SchemaEditor } from "./SchemaEditor";
 import { Preview } from "./Preview";
 import { Outputs } from "./Outputs";
 import { clearSeedLogo, dataUrlToFile, getCustomTemplate, logoPath, peekSeedLogo } from "../drafts";
-import { briefFor, themeOf, type CustomTemplate } from "../lib/custom.ts";
+import { briefFor, hasReport, reportDraftId, reportFor, reportThemeOf, themeOf, type CustomTemplate } from "../lib/custom.ts";
+import { REPORT_TEMPLATE } from "../lib/report-from-deck.ts";
 import styles from "./builder.module.css";
 
 export interface UploadedImage {
@@ -53,7 +54,14 @@ export function Builder({ id }: { id: string }) {
   );
 }
 
-// A template saved in the studio opens as /templates/<base>?t=<custom id>.
+// The deck as it stands in the builder, for the report made from it.
+function deckDraft(c: CustomTemplate) {
+  const d = loadDraft(c.id);
+  return d && d.kind === "deck" && d.template === c.base ? d : null;
+}
+
+// A template saved in the studio opens as /templates/<base>?t=<custom id>,
+// and its report as /templates/brand-report?t=<the same id>.
 // useSearchParams, not window.location: on client navigation the URL updates after render.
 function WithParams({ id }: { id: string }) {
   const t = useSearchParams().get("t");
@@ -64,11 +72,17 @@ function BuilderInner({ id, customId }: { id: string; customId: string | null })
   const template = getTemplate(id)!;
   const [custom] = useState<CustomTemplate | null>(() => {
     const c = customId ? getCustomTemplate(customId) : null;
-    return c && c.base === id ? c : null;
+    if (!c) return null;
+    return c.base === id || (id === REPORT_TEMPLATE && hasReport(c)) ? c : null;
   });
-  const draftId = custom?.id ?? id;
-  const theme = useMemo(() => (custom ? themeOf(custom) : null), [custom]);
-  const fresh = useCallback(() => (custom ? briefFor(custom) : defaultBrief(id)), [custom, id]);
+  // spun: this is the report made from a saved deck.
+  const spun = !!custom && custom.base !== id;
+  const draftId = custom ? (spun ? reportDraftId(custom.id) : custom.id) : id;
+  const theme = useMemo(() => (custom ? (spun ? reportThemeOf(custom) : themeOf(custom)) : null), [custom, spun]);
+  const fresh = useCallback(
+    () => (custom ? (spun ? reportFor(custom, deckDraft(custom)) : briefFor(custom)) : defaultBrief(id)),
+    [custom, spun, id]
+  );
   const [initial] = useState(() => {
     const b = loadDraft(draftId) ?? fresh();
     const file = peekSeedLogo(id) ?? (custom?.logo ? dataUrlToFile(custom.logo) : null);
@@ -118,7 +132,10 @@ function BuilderInner({ id, customId }: { id: string; customId: string | null })
   const replace = useCallback((b: Brief) => setBrief(b), []);
 
   const reset = () => {
-    if (!window.confirm("Reset the form to the example? Your changes on this template will be lost.")) return;
+    const ask = spun
+      ? "Rebuild the report from the deck as it is now? Your changes to the report will be lost."
+      : "Reset the form to the example? Your changes on this template will be lost.";
+    if (!window.confirm(ask)) return;
     localStorage.removeItem(storageKey(draftId));
     const b = fresh();
     const file = custom?.logo ? dataUrlToFile(custom.logo) : null;
@@ -147,8 +164,37 @@ function BuilderInner({ id, customId }: { id: string; customId: string | null })
                 <span key={h} style={{ background: h }} />
               ))}
             </span>
-            Your template: <strong>{custom.name}</strong> ·{" "}
-            <Link href="/templates/studio">Studio</Link>
+            {spun ? "Report made from your deck: " : "Your template: "}
+            <strong>{custom.name}</strong> ·{" "}
+            {spun ? (
+              <Link href={`/templates/${custom.base}?t=${custom.id}`}>Back to the deck</Link>
+            ) : (
+              hasReport(custom) && (
+                <>
+                  <Link
+                    href={`/templates/${REPORT_TEMPLATE}?t=${custom.id}`}
+                    onClick={() => {
+                      // The report reads the deck's draft, so store it now and not after the usual pause.
+                      try {
+                        localStorage.setItem(storageKey(draftId), JSON.stringify(brief));
+                      } catch {
+                        /* storage full or blocked */
+                      }
+                    }}
+                  >
+                    Make a report from this deck
+                  </Link>{" "}
+                  ·{" "}
+                </>
+              )
+            )}
+            {!spun && <Link href="/templates/studio">Studio</Link>}
+            {spun && (
+              <span className={styles.customHint}>
+                It was made from the deck when you first opened it. If the deck has changed since, use &ldquo;Rebuild from the
+                deck&rdquo;.
+              </span>
+            )}
           </p>
         )}
         <div className={styles.modeBar}>
@@ -161,7 +207,7 @@ function BuilderInner({ id, customId }: { id: string; customId: string | null })
             </button>
           </div>
           <button type="button" className={styles.linkButton} onClick={reset}>
-            Reset to example
+            {spun ? "Rebuild from the deck" : "Reset to example"}
           </button>
         </div>
         {mode === "form" ? (

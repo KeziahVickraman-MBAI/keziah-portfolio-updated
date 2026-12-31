@@ -126,7 +126,11 @@ function lookVars(look: Look, p: Palette): Record<string, string> {
   return {};
 }
 
+// Decks a studio template can be based on.
 export const THEMEABLE = Object.keys(MAPPERS);
+
+// The brand report is the brand deck as a report: same variables, same looks.
+const BRAND = ["brand-deck", "brand-report"];
 
 export interface Theme {
   css: string; // :root{…} overrides, placed before the brand colour
@@ -135,9 +139,9 @@ export interface Theme {
 }
 
 export function themeVars(base: string, p: Palette, look: Look = "clean"): Record<string, string> {
+  if (BRAND.includes(base)) return { ...MAPPERS["brand-deck"](p), ...lookVars(look, p) };
   const m = MAPPERS[base];
-  if (!m) return {};
-  return base === "brand-deck" ? { ...m(p), ...lookVars(look, p) } : m(p);
+  return m ? m(p) : {};
 }
 
 export function buildTheme(base: string, p: Palette, look: Look = "clean"): Theme {

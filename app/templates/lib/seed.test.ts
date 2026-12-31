@@ -51,6 +51,6 @@ test("applySeed with nothing keeps a valid brief", () => {
 });
 
 test("every template made from my work has past work", () => {
-  // brand-deck is the studio's own deck, not one of my projects.
-  for (const t of TEMPLATES.filter((x) => x.id !== "brand-deck")) assert.ok(PAST_WORK.find((p) => p.template === t.id), t.id);
+  // The brand deck and its report are the studio's own, not my projects.
+  for (const t of TEMPLATES.filter((x) => !x.id.startsWith("brand-"))) assert.ok(PAST_WORK.find((p) => p.template === t.id), t.id);
 });

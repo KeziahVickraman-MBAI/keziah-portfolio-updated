@@ -1,0 +1,40 @@
+import type { TemplateEntry } from "../types.ts";
+
+export const brandReport: TemplateEntry = {
+  id: "brand-report",
+  name: "Brand",
+  kind: "report",
+  basedOn: "the template studio: the report version of the brand deck, with the same colours, logo and content",
+  description: "A plain A4 report with no artwork of its own. Each part of the deck becomes a section with facts, figures, a timeline, cards, tables and lists.",
+  // The same ids as the brand deck, so a slide becomes a block of the same type.
+  layouts: [
+    { id: "facts", label: "Text and facts" },
+    { id: "stats", label: "Key figures" },
+    { id: "timeline", label: "Timeline" },
+    { id: "cards", label: "Cards" },
+    { id: "table", label: "Table" },
+    { id: "list", label: "Numbered list" },
+  ],
+  defaultAccent: "#2456D6",
+  ink: "#111827",
+  files: [
+    "fonts/figtree-latin-400-normal.woff2",
+    "fonts/figtree-latin-600-normal.woff2",
+    "fonts/figtree-latin-800-normal.woff2",
+    "fonts/fraunces-latin-600-italic.woff2",
+    "fonts/fraunces-latin-800-normal.woff2",
+    "partials/appendix.html",
+    "partials/cards.html",
+    "partials/contents.html",
+    "partials/cover.html",
+    "partials/facts.html",
+    "partials/list.html",
+    "partials/references.html",
+    "partials/section.html",
+    "partials/stats.html",
+    "partials/table.html",
+    "partials/timeline.html",
+    "shell.html",
+    "styles.css",
+  ],
+};

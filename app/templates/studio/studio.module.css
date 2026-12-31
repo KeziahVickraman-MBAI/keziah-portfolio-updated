@@ -551,3 +551,17 @@
   color: var(--text);
   font: inherit;
 }
+
+.report {
+  margin-top: 16px;
+  max-width: 794px;
+  max-height: 80vh;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--panel);
+}
+.report:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

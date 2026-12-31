@@ -628,3 +628,6 @@
   border: 1px solid var(--border);
   margin-right: -3px;
 }
+.customHint {
+  flex-basis: 100%;
+}

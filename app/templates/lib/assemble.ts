@@ -73,6 +73,8 @@ export function baseValues(brief: Brief, d: Derived, opts: BuildOptions = {}): V
     contentsTagline: brief.contents.tagline,
     contentsRows: d.contentsRows,
     references: brief.references,
+    referenceList: brief.referenceList,
+    noReferenceList: brief.referenceList.length === 0,
     wordLimit: brief.wordLimit ?? "",
     citationStyle: brief.citationStyle,
   };
@@ -147,6 +149,7 @@ export function assemble(brief: Brief, sources: Sources, opts: BuildOptions = {}
           caption: b.caption,
           label: d.blockNumbers[i][j],
           blockIndex: j + 1,
+          ...contentValues(b.content),
         });
       })
       .join("\n");

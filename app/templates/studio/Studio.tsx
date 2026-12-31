@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { buildDocument } from "../lib/assemble.ts";
 import { derive, contrast, validateBrief, type DeckBrief } from "../lib/brief.ts";
-import { briefFor, newCustomId, themeOf, type CustomTemplate } from "../lib/custom.ts";
+import { briefFor, hasReport, newCustomId, reportFor, reportThemeOf, themeOf, type CustomTemplate } from "../lib/custom.ts";
+import { REPORT_TEMPLATE } from "../lib/report-from-deck.ts";
 import { brandColors, buildPalette, dominantColors, type Harmony, type Palette } from "../lib/palette.ts";
 import { RESEARCH_TEMPLATE, deckFromResearch, type Research, type ResearchEvent } from "../lib/research.ts";
 import { clip, normaliseHex } from "../lib/seed.ts";
@@ -121,6 +122,28 @@ function RoughDeck({ custom }: { custom: CustomTemplate }) {
   );
 }
 
+// The same content as the deck, laid out as an A4 report.
+function RoughReport({ custom }: { custom: CustomTemplate }) {
+  const { sources, error } = useSources(REPORT_TEMPLATE);
+  const doc = useMemo(() => {
+    if (!sources) return "";
+    return buildDocument(reportFor(custom), sources, {
+      preview: true,
+      baseUrl: absoluteTemplateUrl(REPORT_TEMPLATE),
+      theme: reportThemeOf(custom),
+      images: { logo: custom.logo },
+    });
+  }, [sources, custom]);
+
+  if (error) return <p className={styles.error}>The preview could not load.</p>;
+  if (!doc) return <div className={styles.loading}>Building the report</div>;
+  return (
+    <div className={styles.report} tabIndex={0} role="group" aria-label="Generated report, scrollable">
+      <SlideFrame doc={doc} title="Report made from the deck" naturalWidth={794} />
+    </div>
+  );
+}
+
 function SavedList({ refresh, onDelete }: { refresh: number; onDelete: () => void }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const saved = useMemo(() => readCustomTemplates(), [refresh]);
@@ -143,8 +166,13 @@ function SavedList({ refresh, onDelete }: { refresh: number; onDelete: () => voi
               </span>
             </span>
             <Link href={`/templates/${c.base}?t=${c.id}`} className={styles.link}>
-              Open
+              Open<span className="sr-only"> {c.name}</span>
             </Link>
+            {hasReport(c) && (
+              <Link href={`/templates/${REPORT_TEMPLATE}?t=${c.id}`} className={styles.link}>
+                Report<span className="sr-only"> made from {c.name}</span>
+              </Link>
+            )}
             <button
               type="button"
               className={styles.small}
@@ -251,6 +279,7 @@ export function Studio() {
   const [pass, setPass] = useState("");
   const [aiDeck, setAiDeck] = useState<DeckBrief | null>(null);
   const [writer, setWriter] = useState("");
+  const [view, setView] = useState<"deck" | "report">("deck");
 
   // Ask the server once whether the AI option is set up.
   useEffect(() => {
@@ -567,15 +596,29 @@ export function Studio() {
 
           <section className={styles.block} aria-labelledby="st-4">
             <h2 id="st-4" className={styles.step}>
-              4. The deck
+              4. The deck and its report
             </h2>
+            <div className={styles.tabs} role="group" aria-label="Show as">
+              <button type="button" aria-pressed={view === "deck"} onClick={() => setView("deck")}>
+                Deck
+              </button>
+              <button type="button" aria-pressed={view === "report"} onClick={() => setView("report")}>
+                Report
+              </button>
+            </div>
             <p className={styles.hint}>
               {aiDeck
                 ? `${slideCount} slides, written by Claude${writer ? ` (${writer})` : ""} from the lookup and its own web searches. Check the figures against the sources on the last slide before you present it.`
                 : `${slideCount} slides, built from what was found. The wording is taken from the sources, not rewritten, and a slide is left out when nothing was found for it.`}{" "}
               Edit any of it in the builder.
             </p>
-            {previewCustom && <RoughDeck custom={previewCustom} />}
+            {view === "report" && (
+              <p className={styles.hint}>
+                The report is made from the deck: each section of the deck is a section, each slide a part of it with the same
+                content, and the sources slide is the reference list. Nothing is added or reworded.
+              </p>
+            )}
+            {previewCustom && (view === "deck" ? <RoughDeck custom={previewCustom} /> : <RoughReport custom={previewCustom} />)}
           </section>
 
           <section className={`${styles.block} ${styles.saveBar}`} aria-labelledby="st-5">
@@ -595,9 +638,15 @@ export function Studio() {
                   Open in the builder
                 </Link>
               )}
+              {savedId && (
+                <Link href={`/templates/${REPORT_TEMPLATE}?t=${savedId}`} className={styles.secondary}>
+                  Open the report
+                </Link>
+              )}
             </div>
             <p className={styles.hint}>
-              Saved in this browser with its content, palette and look. It then appears on the Templates page under
+              Saved in this browser with its content, palette and look. The deck and the report open from the same saved
+              template. It then appears on the Templates page under
               &ldquo;Pick a previous template&rdquo;.
             </p>
           </section>

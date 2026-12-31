@@ -1,0 +1,8 @@
+<div class="block block--facts">
+  {{#if caption}}<h3>{{caption}}</h3>{{/if}}
+  {{#if lead}}<p class="lead">{{lead}}</p>{{/if}}
+  {{#if points}}<ul class="bullets">{{#each points}}<li>{{this}}</li>{{/each}}</ul>{{/if}}
+  {{#if items}}<dl class="facts">{{#each items}}<div><dt>{{label}}</dt><dd>{{title}}{{#if text}} <small>{{text}}</small>{{/if}}</dd></div>{{/each}}</dl>{{/if}}
+  {{#if noContent}}<p class="empty">Nothing in this part yet. Add its content in brief.json, or ask Claude Code to write it from your sources.</p>{{/if}}
+  {{#if source}}<p class="src">{{source}}</p>{{/if}}
+</div>

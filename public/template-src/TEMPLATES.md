@@ -69,6 +69,10 @@ Decks also have: `agendaHeading`, `agendaTagline`, `agendaRows` (list of `num`, 
 
 Reports also have: `contentsHeading`, `contentsTagline`, `contentsRows` (list of `num` "01", `number` 1, `title`, `note`, `subsections` as list of `num` "1.1", `title`), `references` (true or false), `wordLimit`, `citationStyle`. In `section.html` and its blocks: `sectionNum`, `sectionNumber`, `sectionTitle`, `sectionNote`, `subsections`, and in a block `type`, `caption`, `label` ("Figure 2." or "Table 1." or empty), `blockIndex`.
 
+Content. A deck slide or a report block may carry `content` in `brief.json`. The partial then gets `hasContent`, `noContent`, `lead`, `points` (list of text), `items` (list of `label`, `title`, `text`), `itemCount`, `columns`, `rows` (list of `head`, `cells`) and `source`. Only `brand-deck` and `brand-report` read these; the other templates keep their sample content. Reports also get `referenceList` (list of text) and `noReferenceList`.
+
+`brand-report` is the report version of `brand-deck`. It uses the same layout ids and the same CSS variable names, so a slide becomes a block of the same type (`app/templates/lib/report-from-deck.ts`) and one palette and look style both.
+
 ### Placeholder content
 
 Layout and block partials hold sample content that explains itself, for example "One claim per card. Replace this text." or a three-row table with generic column names. No real names, numbers, companies or findings.

@@ -1,0 +1,9 @@
+<section class="sheet sheet--contents">
+  <h2 class="plain-head">{{contentsHeading}}</h2>
+  {{#if contentsTagline}}<p class="tagline">{{contentsTagline}}</p>{{/if}}
+  <ol class="toc">
+    {{#each contentsRows}}<li><span class="num">{{num}}</span><div><b>{{title}}</b>{{#if note}}<span class="an">{{note}}</span>{{/if}}{{#if subsections}}<ul>{{#each subsections}}<li>{{title}}</li>{{/each}}</ul>{{/if}}</div></li>
+    {{/each}}{{#if references}}<li class="extra"><span class="num">R</span><div><b>References</b></div></li>
+    {{/if}}{{#if hasAppendix}}<li class="extra"><span class="num">A</span><div><b>Appendices</b><ul>{{#each appendixRows}}<li>{{letter}}. {{title}}</li>{{/each}}</ul></div></li>{{/if}}
+  </ol>
+</section>

@@ -348,3 +348,7 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+a.use {
+  text-decoration: none;
+  display: inline-block;
+}

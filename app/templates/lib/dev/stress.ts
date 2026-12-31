@@ -60,6 +60,7 @@ export function stressBrief(id: string): Brief {
     kind: "report",
     contents: base.contents,
     references: true,
+    referenceList: [],
     wordLimit: base.wordLimit,
     citationStyle: base.citationStyle,
     sections: Array.from({ length: LIMITS.sections }, (_, i) => ({

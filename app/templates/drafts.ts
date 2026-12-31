@@ -1,7 +1,7 @@
 "use client";
 
 import { validateBrief, type Brief } from "./lib/brief.ts";
-import { validateCustom, type CustomTemplate } from "./lib/custom.ts";
+import { reportDraftId, validateCustom, type CustomTemplate } from "./lib/custom.ts";
 
 export const draftKey = (id: string) => `templates:brief:v2:${id}`;
 export const seedLogoKey = (id: string) => `templates:seed-logo:${id}`;
@@ -102,6 +102,7 @@ export function deleteCustomTemplate(id: string) {
   try {
     localStorage.setItem(CUSTOM_KEY, JSON.stringify(readCustomTemplates().filter((x) => x.id !== id)));
     localStorage.removeItem(draftKey(id));
+    localStorage.removeItem(draftKey(reportDraftId(id)));
   } catch {
     /* ignore */
   }

@@ -10,7 +10,8 @@ import { pastWorkFor } from "./lib/past-work.ts";
 import { searchWikipedia, wikipediaSummary, type WikiHit } from "./lib/wiki.ts";
 import { CoverThumb } from "./CoverThumb";
 import { readCustomTemplates, readDraft, saveDraft, seedLogoKey } from "./drafts";
-import { themeOf, type CustomTemplate } from "./lib/custom.ts";
+import { hasReport, reportFor, reportThemeOf, themeOf, type CustomTemplate } from "./lib/custom.ts";
+import { REPORT_TEMPLATE } from "./lib/report-from-deck.ts";
 import styles from "./generator.module.css";
 
 type Tab = "links" | "lookup" | "skip";
@@ -164,6 +165,14 @@ export function Generator() {
   const previewBriefs = useDebounced(briefs, 350);
 
   const customs = useMemo<CustomTemplate[]>(() => (isClient && kind === "deck" ? readCustomTemplates() : []), [isClient, kind]);
+  // Reports made from saved studio decks. They keep their own content, so they open as they are.
+  const studioReports = useMemo(
+    () =>
+      (isClient && kind === "report" ? readCustomTemplates() : [])
+        .filter(hasReport)
+        .map((c) => ({ c, brief: reportFor(c), theme: reportThemeOf(c) })),
+    [isClient, kind]
+  );
   const customBriefs = useMemo(
     () =>
       Object.fromEntries(
@@ -438,6 +447,18 @@ export function Generator() {
                   <button type="button" className={styles.use} onClick={() => startCustom(c)}>
                     Use this template
                   </button>
+                </div>
+              </li>
+            ))}
+            {studioReports.map(({ c, brief, theme }) => (
+              <li key={c.id} className={styles.choice}>
+                <CoverThumb id={REPORT_TEMPLATE} brief={brief} logo={c.logo} theme={theme} className={`${styles.thumb} ${styles.thumbReport}`} />
+                <div className={styles.choiceBody}>
+                  <span className={styles.choiceName}>{c.name}</span>
+                  <span className={styles.muted}>Report made from your studio deck · {c.company}</span>
+                  <Link href={`/templates/${REPORT_TEMPLATE}?t=${c.id}`} className={styles.use}>
+                    Open the report
+                  </Link>
                 </div>
               </li>
             ))}

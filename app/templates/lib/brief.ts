@@ -77,6 +77,7 @@ export interface DeckBrief extends BriefBase {
 export interface ReportBlockItem {
   type: string;
   caption: string;
+  content?: SlideContent; // same shape as a slide's content
 }
 export interface ReportSection {
   title: string;
@@ -89,6 +90,7 @@ export interface ReportBrief extends BriefBase {
   contents: { heading: string; tagline: string };
   sections: ReportSection[];
   references: boolean;
+  referenceList: string[]; // the references themselves, when they are known
   wordLimit: number | null;
   citationStyle: string;
 }
@@ -98,7 +100,8 @@ export type Brief = DeckBrief | ReportBrief;
 export const LIMITS = {
   sections: 9,
   slidesPerSection: 9,
-  blocksPerSection: 8,
+  blocksPerSection: 9, // a report made from a deck gets one block per slide
+  references: 12,
   subsections: 6,
   members: 8,
   appendixItems: 12,
@@ -215,6 +218,7 @@ export function defaultBrief(templateId: TemplateId): Brief {
       }),
     })),
     references: true,
+    referenceList: [],
     wordLimit: 3000,
     citationStyle: "APA 7",
   };
@@ -287,6 +291,35 @@ export function validateBrief(value: unknown): ValidateResult {
   };
   const layoutIds = template.layouts.map((l) => l.id);
   const layout = (v: unknown) => (typeof v === "string" && layoutIds.includes(v) ? v : layoutIds[0]);
+
+  // What a slide or a report block says. Returns undefined when there is nothing in it.
+  const contentOf = (c: unknown, at: string): SlideContent | undefined => {
+    if (!isObj(c)) return undefined;
+    // Blank headers are kept so the others stay over their columns.
+    const colsRaw = list(c.columns, `${at}.columns`, LIMITS.columns).map((x, k) => str(x, `${at}.columns[${k}]`));
+    const content: SlideContent = {
+      lead: str(c.lead, `${at}.lead`, LIMITS.lead),
+      points: list(c.points, `${at}.points`, LIMITS.points)
+        .map((x, k) => str(x, `${at}.points[${k}]`, LIMITS.itemText))
+        .filter(Boolean),
+      items: list(c.items, `${at}.items`, LIMITS.items)
+        .map((x, k) => {
+          const io = obj(x);
+          return {
+            label: str(io.label, `${at}.items[${k}].label`, 40),
+            title: str(io.title, `${at}.items[${k}].title`),
+            text: str(io.text, `${at}.items[${k}].text`, LIMITS.itemText),
+          };
+        })
+        .filter((x) => x.label || x.title || x.text),
+      columns: colsRaw.some(Boolean) ? colsRaw : [],
+      rows: list(c.rows, `${at}.rows`, LIMITS.rows)
+        .map((r, k) => list(r, `${at}.rows[${k}]`, LIMITS.columns).map((x, m) => str(x, `${at}.rows[${k}][${m}]`, LIMITS.short)))
+        .filter((r) => r.some(Boolean)),
+      source: str(c.source, `${at}.source`, 240),
+    };
+    return hasContent(content) ? content : undefined;
+  };
 
   const cover = obj(value.cover);
   const people = obj(value.people);
@@ -369,40 +402,8 @@ export function validateBrief(value: unknown): ValidateResult {
           const so = obj(sl);
           const at = `sections[${i}].slides[${j}]`;
           const slide: DeckSlide = { layout: layout(so.layout), headline: str(so.headline, `${at}.headline`) };
-          if (isObj(so.content)) {
-            const c = so.content;
-            // Blank headers are kept so the others stay over their columns.
-            const colsRaw = list(c.columns, `${at}.content.columns`, LIMITS.columns).map((x, k) =>
-              str(x, `${at}.content.columns[${k}]`)
-            );
-            const cols = colsRaw.some(Boolean) ? colsRaw : [];
-            const content: SlideContent = {
-              lead: str(c.lead, `${at}.content.lead`, LIMITS.lead),
-              points: list(c.points, `${at}.content.points`, LIMITS.points)
-                .map((x, k) => str(x, `${at}.content.points[${k}]`, LIMITS.itemText))
-                .filter(Boolean),
-              items: list(c.items, `${at}.content.items`, LIMITS.items)
-                .map((x, k) => {
-                  const io = obj(x);
-                  return {
-                    label: str(io.label, `${at}.content.items[${k}].label`, 40),
-                    title: str(io.title, `${at}.content.items[${k}].title`),
-                    text: str(io.text, `${at}.content.items[${k}].text`, LIMITS.itemText),
-                  };
-                })
-                .filter((x) => x.label || x.title || x.text),
-              columns: cols,
-              rows: list(c.rows, `${at}.content.rows`, LIMITS.rows)
-                .map((r, k) =>
-                  list(r, `${at}.content.rows[${k}]`, LIMITS.columns).map((x, m) =>
-                    str(x, `${at}.content.rows[${k}][${m}]`, LIMITS.short)
-                  )
-                )
-                .filter((r) => r.some(Boolean)),
-              source: str(c.source, `${at}.content.source`, 240),
-            };
-            if (hasContent(content)) slide.content = content;
-          }
+          const content = contentOf(so.content, `${at}.content`);
+          if (content) slide.content = content;
           return slide;
         });
         if (slides.length === 0) errors.push({ path: `sections[${i}].slides`, message: "Add at least one slide" });
@@ -430,7 +431,11 @@ export function validateBrief(value: unknown): ValidateResult {
         const o = obj(s);
         const blocks = list(o.blocks, `sections[${i}].blocks`, LIMITS.blocksPerSection).map((b, j) => {
           const bo = obj(b);
-          return { type: layout(bo.type), caption: str(bo.caption, `sections[${i}].blocks[${j}].caption`) };
+          const at = `sections[${i}].blocks[${j}]`;
+          const block: ReportBlockItem = { type: layout(bo.type), caption: str(bo.caption, `${at}.caption`) };
+          const content = contentOf(bo.content, `${at}.content`);
+          if (content) block.content = content;
+          return block;
         });
         if (blocks.length === 0) errors.push({ path: `sections[${i}].blocks`, message: "Add at least one block" });
         return {
@@ -441,6 +446,9 @@ export function validateBrief(value: unknown): ValidateResult {
         };
       }),
       references: bool(value.references, true),
+      referenceList: list(value.referenceList, "referenceList", LIMITS.references)
+        .map((x, k) => str(x, `referenceList[${k}]`, 240))
+        .filter(Boolean),
       wordLimit: num(value.wordLimit, "wordLimit"),
       citationStyle: str(value.citationStyle, "citationStyle", 60),
     };

@@ -3,7 +3,8 @@ import { getTemplate } from "./registry.ts";
 import { LOOKS, THEMEABLE, buildTheme, type Look, type Theme } from "./theme.ts";
 import type { Harmony, Palette } from "./palette.ts";
 import { applySeed, emptySeed } from "./seed.ts";
-import { validateBrief, type Brief, type DeckBrief } from "./brief.ts";
+import { validateBrief, type Brief, type DeckBrief, type ReportBrief } from "./brief.ts";
+import { REPORT_TEMPLATE, reportFromDeck } from "./report-from-deck.ts";
 
 export interface CustomTemplate {
   id: string; // "custom-…"
@@ -89,4 +90,28 @@ export function briefFor(c: CustomTemplate): Brief {
   });
   b.brand.accent = null; // the theme supplies it
   return b;
+}
+
+// ---------------------------------------------------------------- the report made from a deck
+
+// A saved deck with content can also open as a report: /templates/brand-report?t=<id>.
+export function hasReport(c: CustomTemplate): boolean {
+  return !!c.brief;
+}
+
+// The report keeps its own draft, apart from the deck's.
+export function reportDraftId(id: string): string {
+  return `${id}-report`;
+}
+
+export function reportThemeOf(c: CustomTemplate): Theme {
+  return buildTheme(REPORT_TEMPLATE, c.palette, c.look);
+}
+
+// deck: the deck as it stands now (the builder's draft), else the one saved with the template.
+export function reportFor(c: CustomTemplate, deck?: DeckBrief | null): ReportBrief {
+  const from = deck ?? (briefFor(c) as DeckBrief);
+  const r = reportFromDeck(from);
+  r.brand.logo = c.logo ? "assets/logo.png" : null;
+  return r;
 }

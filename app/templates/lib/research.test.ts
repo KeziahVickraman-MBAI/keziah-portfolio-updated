@@ -213,3 +213,92 @@ test("infobox and Wikidata merge: no repeats, later figure wins", () => {
   assert.equal(m.numbers.find((f) => f.label === "Revenue")?.value, "US$2.8B");
   assert.equal(m.numbers.filter((f) => f.label === "Employees").length, 1);
 });
+
+// ---------------------------------------------------------------- the report made from a deck
+
+import { REPORT_TEMPLATE, reportFromDeck } from "./report-from-deck.ts";
+import { reportFor, reportThemeOf } from "./custom.ts";
+import { LIMITS, type DeckBrief } from "./brief.ts";
+import { themeVars } from "./theme.ts";
+
+test("a deck becomes a report that says the same things", () => {
+  const deck = deckFromResearch(research(), new Date("2026-12-31"));
+  const report = reportFromDeck(deck);
+  const v = validateBrief(report);
+  assert.ok(v.ok, JSON.stringify(v));
+  assert.deepEqual(v.ok && v.brief, report);
+  // The sources section becomes the reference list, not a section.
+  assert.deepEqual(report.sections.map((s) => s.title), ["Who they are", "How they got here", "What they do"]);
+  assert.deepEqual(report.sections.map((s) => s.blocks.map((b) => b.type)), [["facts", "stats"], ["timeline"], ["cards"]]);
+  assert.deepEqual(report.referenceList, ["Wikipedia: Acme: https://en.wikipedia.org/wiki/Acme"]);
+  assert.equal(report.references, true);
+  assert.deepEqual(report.sections[0].blocks[0].content, deck.sections[0].slides[0].content);
+  assert.equal(report.cover.title, deck.cover.title);
+
+  const html = buildDocument(report, sourcesOf(REPORT_TEMPLATE), { theme: buildTheme(REPORT_TEMPLATE, buildPalette(["#00B14F"], "brand", "x"), "bold") });
+  for (const want of ["US$2.36B", "Anthony Tan", "Acme Pay", "2018", "Source: Wikipedia", "Acme &lt;b&gt;", "--cover-bg:", 'class="refs"', "en.wikipedia.org/wiki/Acme"])
+    assert.ok(html.includes(want), want);
+  for (const not of ["Acme <b>", "Nothing in this part yet", "No references listed", "Replace this text", "Author, A. A.", "goes here"])
+    assert.ok(!html.includes(not), not);
+});
+
+test("the largest deck still gives a valid report", () => {
+  const deck = deckFromResearch(research());
+  const content = {
+    lead: "L".repeat(LIMITS.lead),
+    points: Array.from({ length: LIMITS.points }, (_, i) => `Point ${i}`),
+    items: Array.from({ length: LIMITS.items }, (_, i) => ({ label: `${i}`, title: `Item ${i}`, text: "T".repeat(LIMITS.itemText) })),
+    columns: ["", "A", "B", "C", "D"],
+    rows: Array.from({ length: LIMITS.rows }, (_, i) => [`Row ${i}`, "1", "2", "3", "4"]),
+    source: "Source: test",
+  };
+  const big: DeckBrief = {
+    ...deck,
+    sections: Array.from({ length: LIMITS.sections }, (_, i) => ({
+      title: `Section ${i}`,
+      note: "",
+      divider: true,
+      slides: Array.from({ length: LIMITS.slidesPerSection }, (_, j) => ({ layout: ["facts", "stats", "timeline", "cards", "table", "list"][j % 6], headline: `Slide ${j}`, content })),
+    })),
+  };
+  assert.ok(validateBrief(big).ok);
+  const report = reportFromDeck(big);
+  const v = validateBrief(JSON.parse(JSON.stringify(report)));
+  assert.ok(v.ok, JSON.stringify(v));
+  assert.deepEqual(v.ok && v.brief, report);
+  assert.equal(report.sections[0].blocks.length, LIMITS.slidesPerSection);
+  assert.deepEqual(report.sections[0].blocks[4].content?.columns, ["", "A", "B", "C", "D"]);
+  assert.equal(report.references, false);
+});
+
+test("a deck with nothing in it gives a report that says so", () => {
+  const bare = { ...research(), facts: [], numbers: [], timeline: [], offerings: [], summary: "", sources: [] };
+  const report = reportFromDeck(deckFromResearch(bare));
+  assert.ok(validateBrief(report).ok);
+  const html = buildDocument(report, sourcesOf(REPORT_TEMPLATE));
+  assert.ok(html.includes("Nothing in this part yet"));
+  assert.ok(!html.includes("References"), "no references page and no contents row");
+});
+
+test("a saved deck opens as a report with the same palette and look", () => {
+  const pal = buildPalette(["#00B14F"], "brand", "x");
+  const c = validateCustom({
+    id: newCustomId(1), name: "A", company: "Acme", summary: "", website: "", sourceUrl: "", harmony: "brand", palette: pal,
+    logo: "data:image/png;base64,AAAA", created: "", base: "brand-deck", look: "editorial", brief: deckFromResearch(research()),
+  });
+  assert.ok(c);
+  const r = reportFor(c);
+  assert.equal(r.template, REPORT_TEMPLATE);
+  assert.equal(r.brand.logo, "assets/logo.png");
+  assert.equal(r.sections[0].blocks[0].content?.items[0].label, "Founded");
+  assert.match(reportThemeOf(c).css, /--font-display:Fraunces/);
+  // An edited deck wins over the saved one.
+  const edited = structuredClone(c.brief!);
+  edited.sections[0].title = "Edited";
+  assert.equal(reportFor(c, edited).sections[0].title, "Edited");
+  // Every variable the theme sets exists in the report's stylesheet.
+  const css = readFileSync(join(process.cwd(), "public/template-src", REPORT_TEMPLATE, "styles.css"), "utf8");
+  const root = css.slice(css.indexOf(":root"), css.indexOf("}", css.indexOf(":root")));
+  for (const look of ["clean", "bold", "editorial"] as const)
+    for (const k of Object.keys(themeVars(REPORT_TEMPLATE, pal, look))) assert.ok(root.includes(`${k}:`), k);
+});

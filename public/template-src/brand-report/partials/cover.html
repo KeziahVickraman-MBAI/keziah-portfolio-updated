@@ -1,0 +1,15 @@
+<section class="sheet sheet--cover">
+  <span class="shape s1" aria-hidden="true"></span><span class="shape s2" aria-hidden="true"></span><span class="shape s3" aria-hidden="true"></span>
+  {{#if logo}}<img class="logo" src="{{logo}}" alt="">{{/if}}
+  <div class="cover-text">
+    {{#if eyebrow}}<p class="eyebrow">{{#if course}}{{course}} · {{/if}}{{eyebrow}}</p>{{/if}}
+    <h1 class="display">{{titleBefore}}{{#if titleEm}}<em>{{titleEm}}</em>{{/if}}{{titleAfter}}</h1>
+    {{#if subtitle}}<p class="sub">{{subtitle}}</p>{{/if}}
+    <dl class="meta">
+      {{#if membersLine}}<div>{{#if group}}<dt>{{group}}</dt>{{/if}}<dd>{{membersLine}}</dd></div>{{/if}}
+      {{#if submittedTo}}<div><dt>Submitted to</dt><dd>{{submittedTo}}</dd></div>{{/if}}
+      {{#if date}}<div><dt>Date</dt><dd>{{date}}</dd></div>{{/if}}
+      {{#if wordLimit}}<div><dt>Word limit</dt><dd>{{wordLimit}} words</dd></div>{{/if}}
+    </dl>
+  </div>
+</section>
