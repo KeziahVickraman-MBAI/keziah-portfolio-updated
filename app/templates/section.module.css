@@ -1,0 +1,5 @@
+.section {
+  font-family: var(--font-plex), system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+}

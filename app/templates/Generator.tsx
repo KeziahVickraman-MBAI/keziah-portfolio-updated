@@ -48,7 +48,7 @@ function Drafts() {
   if (!drafts.length) return null;
   return (
     <div className={styles.drafts}>
-      <h3 className={styles.subhead}>Or continue a saved draft</h3>
+      <h3 className={styles.label}>Saved drafts</h3>
       <ul>
         {drafts.map(({ t, brief }) => (
           <li key={t.id}>
@@ -212,14 +212,10 @@ export function Generator() {
   };
 
   return (
-    <section className={styles.gen} aria-labelledby="gen-title">
-      <h2 id="gen-title" className={styles.title}>
-        Start something new
-      </h2>
-
+    <section className={styles.gen} aria-label="Start a deck or report">
       <ol className={styles.steps}>
         <li className={styles.step}>
-          <h3 className={styles.subhead}>1. What are you making?</h3>
+          <h2 className={styles.subhead}>1. Deck or report?</h2>
           <div className={styles.toggle} role="group" aria-label="What are you making?">
             <button type="button" aria-pressed={kind === "deck"} onClick={() => setKind("deck")}>
               A deck
@@ -231,7 +227,8 @@ export function Generator() {
         </li>
 
         <li className={styles.step}>
-          <h3 className={styles.subhead}>2. What is it about?</h3>
+          <h2 className={styles.subhead}>2. What is it about?</h2>
+          <p className={styles.hint}>Optional. The covers in step 3 fill in as you type.</p>
           <div className={styles.tabs} role="group" aria-label="Start from">
             <button type="button" aria-pressed={tab === "links"} onClick={() => setTab("links")}>
               Paste links
@@ -405,8 +402,11 @@ export function Generator() {
         </li>
 
         <li className={styles.step}>
-          <h3 className={styles.subhead}>3. Pick a previous template</h3>
-          <p className={styles.hint}>Each one is built from a {kind} I made. The covers below already use your details.</p>
+          <h2 className={styles.subhead}>3. Pick a style</h2>
+          <p className={styles.hint}>
+            &ldquo;Use this style&rdquo; starts a new draft with your details. &ldquo;Example&rdquo; opens the template as it comes.
+          </p>
+          <h3 className={styles.label}>From my past {kind}s</h3>
           <ul className={styles.choices}>
             {choices.map((t) => {
               const past = pastWorkFor(t.id);
@@ -424,50 +424,67 @@ export function Generator() {
                   )}
                   <div className={styles.choiceBody}>
                     <span className={styles.choiceName}>{t.name}</span>
-                    <span className={styles.muted}>From: {past ? `${past.title} (${past.course})` : t.basedOn}</span>
-                    <button type="button" className={styles.use} onClick={() => start(t.id)}>
-                      Use this template
-                    </button>
+                    <span className={styles.meta}>{past ? `${past.title} · ${past.course}` : t.basedOn}</span>
+                    <div className={styles.actions}>
+                      <button type="button" className={styles.use} onClick={() => start(t.id)} aria-label={`Use the ${t.name} style`}>
+                        Use this style
+                      </button>
+                      <Link href={`/templates/${t.id}`} className={styles.quiet} aria-label={`Open the ${t.name} example`}>
+                        Example
+                      </Link>
+                      {t.liveUrl && (
+                        <a href={t.liveUrl} target="_blank" rel="noopener noreferrer" className={styles.quiet} aria-label={`See ${past?.title ?? t.name} live`}>
+                          Live ↗<span className="sr-only"> (opens in a new tab)</span>
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </li>
               );
             })}
-            {customs.map((c) => (
-              <li key={c.id} className={styles.choice}>
-                <CoverThumb
-                  id={c.base}
-                  brief={previewCustomBriefs[c.id] ?? customBriefs[c.id]}
-                  logo={useLogo && logo ? logo : c.logo}
-                  cover={c.cover?.url}
-                  theme={customThemes[c.id]}
-                  className={styles.thumb}
-                />
-                <div className={styles.choiceBody}>
-                  <span className={styles.choiceName}>{c.name}</span>
-                  <span className={styles.muted}>Made in the studio · {c.company}</span>
-                  <button type="button" className={styles.use} onClick={() => startCustom(c)}>
-                    Use this template
-                  </button>
-                </div>
-              </li>
-            ))}
-            {studioReports.map(({ c, brief, theme }) => (
-              <li key={c.id} className={styles.choice}>
-                <CoverThumb id={REPORT_TEMPLATE} brief={brief} logo={c.logo} cover={c.cover?.url} theme={theme} className={`${styles.thumb} ${styles.thumbReport}`} />
-                <div className={styles.choiceBody}>
-                  <span className={styles.choiceName}>{c.name}</span>
-                  <span className={styles.muted}>Report made from your studio deck · {c.company}</span>
-                  <Link href={`/templates/${REPORT_TEMPLATE}?t=${c.id}`} className={styles.use}>
-                    Open the report
-                  </Link>
-                </div>
-              </li>
-            ))}
           </ul>
-          <p className={styles.hint}>
-            Want one in a company&rsquo;s own colours? <Link href="/templates/studio" className={styles.inlineLink}>Generate a new template</Link>{" "}
-            in the studio.
-          </p>
+          {(customs.length > 0 || studioReports.length > 0) && (
+            <>
+              <h3 className={styles.label}>Made in the studio</h3>
+              <ul className={styles.choices}>
+                {customs.map((c) => (
+                  <li key={c.id} className={styles.choice}>
+                    <CoverThumb
+                      id={c.base}
+                      brief={previewCustomBriefs[c.id] ?? customBriefs[c.id]}
+                      logo={useLogo && logo ? logo : c.logo}
+                      cover={c.cover?.url}
+                      theme={customThemes[c.id]}
+                      className={styles.thumb}
+                    />
+                    <div className={styles.choiceBody}>
+                      <span className={styles.choiceName}>{c.name}</span>
+                      {!c.name.toLowerCase().includes(c.company.toLowerCase()) && <span className={styles.meta}>{c.company}</span>}
+                      <div className={styles.actions}>
+                        <button type="button" className={styles.use} onClick={() => startCustom(c)} aria-label={`Use the ${c.name} style`}>
+                          Use this style
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+                {studioReports.map(({ c, brief, theme }) => (
+                  <li key={c.id} className={styles.choice}>
+                    <CoverThumb id={REPORT_TEMPLATE} brief={brief} logo={c.logo} cover={c.cover?.url} theme={theme} className={`${styles.thumb} ${styles.thumbReport}`} />
+                    <div className={styles.choiceBody}>
+                      <span className={styles.choiceName}>{c.name}</span>
+                      <span className={styles.meta}>Report from the {c.company} deck</span>
+                      <div className={styles.actions}>
+                        <Link href={`/templates/${REPORT_TEMPLATE}?t=${c.id}`} className={styles.use}>
+                          Open the report
+                        </Link>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
           {isClient && <Drafts />}
         </li>
       </ol>

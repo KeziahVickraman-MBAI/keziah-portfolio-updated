@@ -1,4 +1,4 @@
-// The original projects behind each template, shown under "Past work" on /templates.
+// The original projects behind each template, named on each template card on /templates.
 // Text is taken from each project's own cover.
 export interface PastWork {
   template: string; // registry id

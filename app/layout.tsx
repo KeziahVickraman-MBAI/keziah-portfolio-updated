@@ -49,13 +49,13 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${playfair.variable} ${jetbrains.variable}`}
-      data-theme="dark"
+      data-theme="light"
       suppressHydrationWarning
     >
       <body>
-        {/* Apply the saved theme before first paint to avoid a dark→light flash */}
+        {/* Light is the default. Apply a saved dark choice before first paint to avoid a flash */}
         <Script id="theme-init" strategy="beforeInteractive">
-          {`try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}`}
+          {`try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`}
         </Script>
         <Cursor />
         <Nav />

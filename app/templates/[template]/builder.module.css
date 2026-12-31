@@ -8,7 +8,7 @@
 
 .back {
   display: inline-block;
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.5px;
   color: var(--subtle);
   text-decoration: none;
@@ -44,7 +44,7 @@
 
 .based {
   margin-top: 8px;
-  font-size: 13px;
+  font-size: 15px;
   color: var(--subtle);
 }
 .based a {
@@ -60,7 +60,7 @@
   gap: 32px;
 }
 .jump {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--accent2);
 }
 .left,
@@ -107,7 +107,7 @@
 }
 .toggle button {
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   padding: 8px 14px;
   background: transparent;
   color: var(--subtle);
@@ -121,7 +121,7 @@
 
 .linkButton {
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   background: none;
   border: 0;
   color: var(--subtle);
@@ -132,7 +132,7 @@
 .smallButton,
 .addButton {
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   padding: 5px 10px;
   background: var(--raised);
   color: var(--text);
@@ -156,7 +156,7 @@
 .primary,
 .secondary {
   font: inherit;
-  font-size: 13px;
+  font-size: 15px;
   padding: 10px 16px;
   border-radius: 4px;
   cursor: pointer;
@@ -185,7 +185,7 @@
 }
 .form legend,
 .details summary {
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--accent);
@@ -209,7 +209,7 @@
 }
 .field > label,
 .groupLabel {
-  font-size: 13px;
+  font-size: 15px;
   color: var(--text);
 }
 
@@ -218,7 +218,7 @@
 .schemaText,
 .promptText {
   font: inherit;
-  font-size: 13px;
+  font-size: 15px;
   width: 100%;
   padding: 8px 10px;
   background: var(--surface);
@@ -235,33 +235,33 @@
 }
 .form input[type="file"] {
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--subtle);
   max-width: 100%;
 }
 
 .hint {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--subtle);
 }
 .hint code {
   color: var(--text);
-  font-size: 12px;
+  font-size: 14px;
 }
 .error {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--accent3);
 }
 .error:empty {
   display: none;
 }
 .warn {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--accent3);
 }
 .errorList {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--accent3);
   padding-left: 18px;
   margin-top: 4px;
@@ -287,7 +287,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 15px;
   color: var(--text);
   margin-top: 12px;
   cursor: pointer;
@@ -372,7 +372,7 @@
   gap: 8px;
 }
 .sectionHead h3 {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 400;
   letter-spacing: 1.5px;
   text-transform: uppercase;
@@ -386,7 +386,7 @@
   background: var(--bg);
 }
 .itemHead span {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--subtle);
 }
 .rowControls {
@@ -445,7 +445,7 @@
   aspect-ratio: 3 / 2;
 }
 .pickLabel {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.2;
   text-align: center;
 }
@@ -472,7 +472,7 @@
 
 /* ─── preview ─── */
 .panelTitle {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 400;
   letter-spacing: 1.5px;
   text-transform: uppercase;
@@ -491,7 +491,7 @@
   background: var(--panel);
 }
 .stageCaption {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--subtle);
   margin: 8px 0 12px;
 }
@@ -499,7 +499,7 @@
   aspect-ratio: 16 / 9;
   display: grid;
   place-items: center;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--subtle);
   background: var(--panel);
   border-radius: 4px;
@@ -530,7 +530,7 @@
   position: absolute;
   left: 4px;
   bottom: 4px;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
   padding: 3px 5px;
   border-radius: 3px;
@@ -573,7 +573,7 @@
   margin-top: 10px;
 }
 .steps {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--subtle);
   padding-left: 18px;
 }
@@ -602,7 +602,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--subtle);
   margin-bottom: 14px;
   padding: 10px 12px;

@@ -669,7 +669,7 @@ export function Studio() {
             <p className={styles.hint}>
               Saved in this browser with its content, palette and look. The deck and the report open from the same saved
               template. It then appears on the Templates page under
-              &ldquo;Pick a previous template&rdquo;.
+              &ldquo;Made in the studio&rdquo;.
             </p>
           </section>
         </>
